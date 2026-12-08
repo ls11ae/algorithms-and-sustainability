@@ -16,7 +16,7 @@ INF-MSc-603), TU Dortmund University, Prof. Dr. Kevin Buchin.
 | `lectures/04-trajectory-segmentation-deck.md` | lecture 4 (3 Nov 2026), with speaker notes |
 | `lectures/05-route-planning-deck.md` | lecture 5 (10 Nov 2026), with speaker notes and live demos on the Dortmund bicycle network (iframes of `static/routing-demo/`; the PDF shows images of the same runs) |
 | `lectures/06-multicriteria-transit-deck.md` | lecture 6 (24 Nov 2026), with speaker notes and live demos (weighted sums and MC-Dijkstra on the Dortmund map, Connection Scan); linked in `index.md` since 17 Nov; the transit part uses a made-up timetable (real VRR data still to come) |
-| `lectures/07-transit-advanced-deck.md` | lecture 7 (8 Dec 2026; no lecture on 1 Dec), with speaker notes and a live RAPTOR demo; draft, not yet linked in `index.md` |
+| `lectures/07-transit-advanced-deck.md` | lecture 7 (8 Dec 2026; no lecture on 1 Dec): starts with timetables as graphs and the Connection Scan Algorithm (lecture 6 ended after its slide 22), then RAPTOR, McRAPTOR, Trip-Based, ULTRA; speaker notes and live demos of Connection Scan and RAPTOR |
 | `lectures/09-energy-efficient-algorithms-deck.md` | lecture 9 (15 Dec 2026), with speaker notes and live demos (feed mill, YDS, power-down); draft, not yet linked in `index.md` |
 | `lectures/10-fair-clustering-deck.md` | lecture 10 (12 Jan 2027), with speaker notes and a live fair-clustering demo; draft, not yet linked in `index.md` |
 | `lectures/11-sharing-energy-fairly-deck.md` | lecture 11 (19 Jan 2027, proposal for "More fairness"), with speaker notes and a live water-filling demo; draft, not yet linked in `index.md` |
@@ -45,6 +45,7 @@ INF-MSc-603), TU Dortmund University, Prof. Dr. Kevin Buchin.
 | `tools/make_routing_pareto.py` | lecture 5: the Pareto front of the Dortmund example (`dortmund-pareto.svg`) |
 | `tools/make_multicriteria_figures.py` | figures and numbers of lecture 6, part 1: Pareto sets, multi-criteria Dijkstra, contraction hierarchies for several criteria (no data needed) |
 | `tools/make_transit_figures.py` | figures and numbers of lectures 6 and 7: a small timetable around TU Dortmund (real stop names, invented times), graph models, Connection Scan, RAPTOR, Trip-Based routing |
+| `tools/make_raptor_scan_figure.py` | lecture 7: RAPTOR scans one route in a round, stop by stop (an abstract route with invented times; `raptor-scan-0..5.svg`) |
 | `tools/make_energy_figures.py` | figures and numbers of lecture 9: speed scaling with YDS, a farm's feed mill and its PV surplus (invented numbers), ski rental (no data needed) |
 | `tools/make_fairness_figures.py` | figures and numbers of lecture 10: fair clustering in a constructed town (k-center, balance, fairlets, the price of fairness, individual fairness; no data needed) |
 | `tools/make_sharing_figures.py` | figures and numbers of lecture 11: sharing a congested connection (water-filling), two lines and three households (max-min vs proportional fairness), round robin (no data needed) |
@@ -83,6 +84,7 @@ decker html && node tools/routing_shots.mjs public lectures/figures
 LATO_DIR=public/support/fonts python3 tools/make_routing_pareto.py static/routing-demo/extra.json lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_multicriteria_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_transit_figures.py lectures/figures
+LATO_DIR=/path/to/lato/fonts python3 tools/make_raptor_scan_figure.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_energy_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_fairness_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_sharing_figures.py lectures/figures

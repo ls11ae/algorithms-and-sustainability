@@ -1,43 +1,117 @@
 ---
 title: Algorithms and Sustainability
-subtitle: "Lecture 7: Public transit: rounds, trips, and the bike"
+subtitle: "Lecture 7: Public transit: connections, rounds, and the bike"
 date: Tuesday, 8 December 2026
 ---
 
 # Plan for today
 
-1. Recap: Connection Scan
-2. Journey planners in practice
+1. Where we stopped: timetables
+2. Connection Scan: earliest arrival in one pass
 3. RAPTOR: rounds instead of a priority queue
-4. Several criteria: McRAPTOR and profiles
-5. Trip-Based routing
-6. Bike and train: the first and last mile
+4. More criteria, and faster: McRAPTOR, Trip-Based
+5. Bike and train: the first and last mile
+6. Block 2 in one slide
 
 ::: notes
-Live demo added on 16 November 2026: slide 9 (RAPTOR); the timing below does not include it (about +3 minutes). DRAFT (24 October 2026). The example is the same as in lecture 6: real stop names around TU Dortmund, a simplified network and invented times; it can be replaced by VRR data. An animation on the real network would come from the routing-viz project.
+Lecture 6 ended after "Which journey?" (its slide 22), so today starts with timetables as graphs and the Connection Scan Algorithm: slides 5–9 here are slides 23–27 of lecture 6.
 
-Timing (90 min, main part slides 2–19): 10:15 plan and recap (slides 2–3, 4 min) · 10:19 practice (slides 4–5, 5 min) · 10:24 RAPTOR (slides 6–9, 22 min) · 10:46 profiles and several criteria (slides 10–11, 9 min) · 10:55 Trip-Based routing (slides 12–13, 11 min) · 11:06 bike and train (slides 14–15, 10 min) · 11:16 overview, block summary, projects, next steps (slides 16–19, 8 min) · about 21 min buffer.
+Timing (66 planned minutes; at the pace of lectures 5 and 6, about 1.25 times as long, so about 83 minutes): 10:15 plan, recap, block (slides 2–4) · 10:21 timetables as graphs and Connection Scan (slides 5–9) · 10:41 journey planners in practice (slide 10) · 10:43 RAPTOR (slides 11–15) · 11:08 McRAPTOR, Trip-Based, even faster (slides 16–18) · 11:22 bike and train, ULTRA (slides 19–20) · 11:31 overview, block 2, projects, next steps (slides 21–24) · 11:38 end.
+
+The two live demos (slides 8 and 14, about 4 minutes each) are not in this plan: show them only when on time. Checkpoints: Connection Scan done by 10:41 (otherwise skip slide 8); RAPTOR done by 11:08 (otherwise Trip-Based in one minute and slide 18 in one sentence). At 11:25 at the latest: go to slide 22 (Block 2 in one slide), then slide 24.
 :::
 
-# Recap: Connection Scan {.columns}
+# Where we stopped
 
-## {.left grow="1"}
+![Schematic network: H-Bahn Campus Süd to Dortmund Universität, S1 Dortmund Hbf – Dortmund Universität – Bochum Hbf – Essen Hbf, RE Dortmund Hbf – Bochum Hbf – Essen Hbf; minimum change times 2, 5, 4 and 4 minutes](figures/transit-terms.svg){.nocap height="170px"}
 
-- Connections sorted by departure time; one pass
-- Per stop the earliest arrival, per trip a flag "reached"
-- Example: Campus Süd 7:50 → Essen Hbf **8:39**, with two changes
+- **Trip:** one run of one vehicle · **route:** trips with the same stop sequence · **connection:** one hop of a trip
+- **Earliest arrival:** depart at $s$ not before $\tau$, arrive at $t$ as early as possible
+- Campus Süd 7:50 → Essen Hbf: **8:39** with two changes, or **9:01** with one change
 
-## {.right grow="1"}
-
-[CSA found 8:39 with two changes. Which journey did it not report, and why might you want it?]{.ask}
+Today: the earliest arrival in one pass (**Connection Scan**), then both journeys at once (**RAPTOR**)
 
 ::: notes
-About 3 minutes. Answer: H-Bahn and the S1 at 8:21 directly to Essen, arrival 9:01 with only one change. CSA optimises one criterion (arrival time); a traveller with luggage, a bike or a wheelchair may prefer fewer changes. Today: algorithms that return both, the Pareto set over (arrival time, number of trips).
+About 3 minutes. Stop names real, network simplified, times invented. Recap of lecture 6, slides 20–22: stops, trips, routes, connections, transfers, journeys; GTFS; the three query types (earliest arrival, profile, several criteria). The example network is the same in the whole lecture. The two journeys: H-Bahn, S1 to Dortmund Hbf, RE to Essen (8:39, three trips) and H-Bahn plus the S1 westwards (9:01, two trips).
 :::
 
 # Block 2 · Route Planning {.section}
 
-Week 8 · today: public transit, part 2
+Week 9 · today: public transit, part 2
+
+# Timetables as graphs
+
+![Left: time-expanded graph with one node per departure and arrival event and waiting edges at each stop; right: the time-dependent edge from Dortmund Hbf to Bochum Hbf as a step function: arrival time over departure time](figures/transit-graphs.svg){.nocap height="370px"}
+
+- **Time-expanded:** node per event; plain Dijkstra works, but the graph is huge
+- **Time-dependent:** node per stop; edge cost depends on the arrival time; Dijkstra works if a later departure never arrives earlier (**FIFO**)
+
+::: notes
+About 4 minutes. Time-expanded: for one day of a country-wide timetable tens of millions of nodes; transfers need extra transfer nodes per stop (not shown). Time-dependent: edge = function "arrive at τ, reach the other end at f(τ)"; the step function in the figure is f for Dortmund Hbf → Bochum Hbf with RE trains at 8:09, 8:17 and 8:29 (invented). FIFO: f is non-decreasing, so waiting never helps, and Dijkstra with labels "earliest arrival time" stays correct. Transfers are modelled with route nodes and station nodes. Both models come back in today's tutorial.
+:::
+
+# Connection Scan Algorithm
+
+[3 · Algorithms]{.step}
+
+Preprocessing: sort all connections by **departure time**.
+
+- Arrival time $d[v]$ per stop ($d[s]=\tau$, others $\infty$); flag "reached" per trip
+- Scan connections $c$ in order: $c$ is **usable** if its trip is already reached, or $d[\text{from}(c)]+\text{change}\le\text{dep}(c)$
+- If usable: mark the trip, $d[\text{to}(c)]\gets\min(d[\text{to}(c)],\,\text{arr}(c))$
+- **Stop** as soon as $\text{dep}(c)\ge d[t]$
+
+[Dibbelt, Pajor, Strasser, Wagner (2018)]{.source}
+
+::: notes
+About 3 minutes. No priority queue, no graph: one array of connections, one array of arrival times, one array of trip flags. At the source no change time is needed (we are already there). Footpaths: after improving d[v], also update the stops reachable on foot from v. Journey extraction: remember for each trip the connection where it was entered, and for each stop the connection that improved it.
+:::
+
+# Connection Scan, step by step
+
+::: {.r-stack}
+![The 13 connections of the example sorted by departure time; start at Campus Süd at 7:50](figures/csa-step-0.svg){.nocap height="530px"}
+
+![Rows 1 to 3: the H-Bahn reaches Dortmund Universität at 8:00](figures/csa-step-1.svg){.fragment .nocap height="530px"}
+
+![Rows 4 and 5: the S1 at 8:01 is too early; the S1 at 8:04 reaches Dortmund Hbf at 8:12](figures/csa-step-2.svg){.fragment .nocap height="530px"}
+
+![Rows 6 to 8: the RE at 8:17 reaches Bochum Hbf at 8:27](figures/csa-step-3.svg){.fragment .nocap height="530px"}
+
+![Rows 9 to 11: the S1 from Dortmund Universität at 8:21 is reached but does not improve Bochum](figures/csa-step-4.svg){.fragment .nocap height="530px"}
+
+![Row 12: Essen Hbf at 8:39; row 13 leaves at 8:40, so the scan stops](figures/csa-step-5.svg){.fragment .nocap height="530px"}
+:::
+
+::: notes
+About 6 minutes; five clicks. Green: usable; grey: not usable; orange frame: the connection just scanned; red: stop. Change times: Universität 2 min, Dortmund Hbf 5, Bochum Hbf 4. Row 4: S1 at 8:01 from Universität, but we arrive there at 8:00 and need 2 minutes. Rows 6–7: we are at Dortmund Hbf at 8:12 and need until 8:17. Rows 9–10: at Bochum 8:27 + 4 = 8:31 > 8:19, 8:20. Row 11: S1 c is reachable from Universität (8:02 ≤ 8:21), the trip is marked, but 8:40 does not improve Bochum (8:27). Row 12: RE b is already reached: Essen 8:39. Journey: H-Bahn 7:56–8:00, S1 8:04–8:12, RE 8:17–8:39.
+:::
+
+# Connection Scan, live
+
+The same 13 connections: **Step** scans one, **▶ Run** all. Then: another departure time, another start (click two stops), or the **full timetable**.
+
+<iframe class="demo wide" data-src="../static/transit-demo/index.html?ui=compact&amp;algo=csa" title="Interactive Connection Scan on the example: the connections in order of departure on the right, earliest arrival times on the map"></iframe>
+
+![Connection Scan on the example, Campus Süd 7:50 to Essen Hbf: all 13 connections scanned, earliest arrival 8:39 (H-Bahn 7:56 to Dortmund Universität, S1 8:04 to Dortmund Hbf, RE 8:17 to Essen Hbf)](figures/transit-csa.png){.demo-print .wide .nocap}
+
+::: notes
+About 3 minutes; only when on time (checkpoint 10:41). The demo has exactly the 13 connections of the previous slide (same statuses: departs before 7:50, not reachable with the change time, board, stay on the trip, improves, stop). "full timetable" switches to the same network with all trips from 7:00 to 10:00 (H-Bahn every 10 minutes, S1 every 20, RE twice an hour; still invented times): from 7:50 the scan now sees 31 connections, the answer is the same. With the slider, e.g., 8:05: the H-Bahn at 8:06 is too late for the S1 at 8:04, and the earliest arrival in Essen becomes 9:01. Real data: tools/make_transit_demo.py converts a GTFS feed (e.g., the German local transport feed of gtfs.de, CC BY 4.0) for a box around Dortmund; the demo then colours all stations by their earliest arrival time while the scan runs.
+:::
+
+# Why CSA is correct, and fast
+
+- Sorted by departure time = a **topological order** of the time-expanded graph: when $c$ is scanned, every connection that can lead to it was scanned before
+- One linear pass over an array: no priority queue, cache-friendly
+- **London** (4.85 million connections): 41 ms, with start and stop criterion 2.7 ms; **Germany** (46 million): 329 ms and 68 ms
+
+[Start and stop criterion save a factor of 15 in London, but only 5 in Germany. Why?]{.ask}
+
+[Dibbelt, Pajor, Strasser, Wagner (2018), Tables 1 and 2]{.source}
+
+::: notes
+About 3 minutes. Correctness: like Dijkstra on a DAG in topological order (lecture 4: dynamic programming over a DAG). Every connection departs after the arrival of its predecessor in the trip, and transfers need time ≥ 0, so a journey uses connections in increasing departure time. Start criterion: skip connections that depart before τ (binary search). Stop criterion: stop when dep(c) ≥ d[t]. Numbers: London 20,843 stops, 4,850,431 connections; Germany 252,374 stops, 46,218,148 connections; averages over 10,000 random queries (2017 hardware). Answer to the question: the start criterion skips everything before τ, the stop criterion everything after the arrival at t, so the scan covers the part of the timetable between departure and arrival. Journeys in London are short, across Germany they often take many hours, so much more of the timetable lies between τ and d[t]. The full scan grows with the number of connections (41 against 329 ms for 4.85 against 46.2 million).
+:::
 
 # Journey planners in practice
 
@@ -47,13 +121,13 @@ Week 8 · today: public transit, part 2
 |---|---|---|
 | OpenTripPlanner 2 | multi-criteria range RAPTOR | open source; many regions |
 | R5 (r5r) | RAPTOR, McRAPTOR | open source; accessibility studies |
-| MOTIS (Transitous) | RAPTOR, Trip-Based | open source; ~1,300 feeds, 48 countries |
+| MOTIS (Transitous) | RAPTOR, Trip-Based | open source; community-run, across borders |
 | HAFAS (DB), EFA (VRR) | not published | proprietary |
 
-[Which planner do you use, and does it show you trade-offs?]{.ask}
+[Your app lists several journeys for one query. How do they differ, and why?]{.ask}
 
 ::: notes
-About 4 minutes. Sources: OpenTripPlanner documentation (OTP2 uses a multi-criteria range RAPTOR for transit, A* for walking and cycling); Pereira et al. (2021) for r5r; MOTIS/nigiri implements RAPTOR and Trip-Based routing; Transitous (transitous.org) runs MOTIS on community-collected feeds (about 1,300 feeds from 48 countries, FOSSGIS 2025). For HAFAS (Deutsche Bahn) and EFA (Mentz; the VRR journey planner runs at efa.vrr.de) there is no public description of the algorithms; do not guess. Last year's slide listed VRR under HAFAS. Last year a project extended OpenTripPlanner with reachability analysis.
+About 2 minutes. CSA answers one question very fast: the earliest arrival. Answer to the question: the journeys differ in departure time, number of changes, walking and price; the fastest is not the best for everyone (luggage, a bike, a wheelchair, a tight change). These are Pareto alternatives, and the next slides compute them: RAPTOR gives arrival time against number of trips, rRAPTOR all departures in a range (additional slide), McRAPTOR further criteria. Most open-source planners use RAPTOR. Sources: OpenTripPlanner documentation (OTP2 uses a multi-criteria range RAPTOR for transit, A* for walking and cycling); Pereira et al. (2021) for r5r; MOTIS (its routing core nigiri) implements RAPTOR and Trip-Based routing; Transitous (transitous.org) runs MOTIS on openly available, community-collected feeds. For HAFAS (Deutsche Bahn) and EFA (Mentz; the VRR journey planner runs at efa.vrr.de) there is no public description of the algorithms. Last year a project extended OpenTripPlanner with reachability analysis.
 :::
 
 # RAPTOR: rounds
@@ -73,18 +147,24 @@ About 4 minutes. Rounds = number of trips = transfers + 1. After round k, τ_k(t
 
 # Scanning a route
 
-Walk along the stops of the route, from the first marked stop:
+From the first marked stop on, at each stop: **get off** if the current trip improves the stop (then mark it), **get on** if $\tau_{k-1}$ plus change time catches an **earlier** trip.
 
-- **Get off:** if the current trip reaches stop $p$ earlier than $\tau^*(p)$ (best so far): $\tau_k(p)\gets$ arrival, mark $p$
-- **Get on:** if $\tau_{k-1}(p)$ plus change time allows an **earlier** trip at $p$: switch to it
-- After all routes: walk along **footpaths** from the marked stops
+::: {.r-stack}
+![Round k scans a route with stops A to F and trips T1, T2, T3; stops B, D and E are marked (improved in round k − 1), the scan starts at B](figures/raptor-scan-0.svg){.nocap height="460px"}
 
-## Pruning {.info}
+![At B: 8:10 plus 2 minutes is 8:12, so get on T3 at 8:14](figures/raptor-scan-1.svg){.fragment .nocap height="460px"}
 
-Only mark $p$ if the arrival is also earlier than $\tau^*(t)$: a journey that is already later than the best at the target cannot win.
+![At C: T3 arrives at 8:20, earlier than 8:38: new label, C is marked](figures/raptor-scan-2.svg){.fragment .nocap height="460px"}
+
+![At D: 7:48 plus 2 minutes catches the earlier trip T2 at 7:54: switch from T3 to T2](figures/raptor-scan-3.svg){.fragment .nocap height="460px"}
+
+![At E: 7:23 plus 2 minutes catches the earlier trip T1 at 7:31: switch from T2 to T1](figures/raptor-scan-4.svg){.fragment .nocap height="460px"}
+
+![At F: T1 arrives at 7:35: new label, F is marked](figures/raptor-scan-5.svg){.fragment .nocap height="460px"}
+:::
 
 ::: notes
-About 5 minutes. Draw one route as a line of stops on the board: the "current trip" starts empty; at each stop first check getting off (it may improve the stop), then getting on (an earlier trip may be catchable from what we had with k−1 trips). Trips of a route are sorted by departure, and trips of a route do not overtake each other, so "earliest catchable trip" is a binary search or a linear step back. Local pruning: compare with τ*(p), the best arrival at p in any round, not only τ_{k-1}(p).
+About 7 minutes; five clicks. An abstract route, not the example network: stops A to F, trips T1 to T3 (every 30 minutes, invented times), change time 2 minutes everywhere. Row "round k − 1": arrival with at most k − 1 trips; bold and filled dots: marked, i.e. improved in round k − 1 (B, D, E). Row "round k": new labels of this round. Getting off compares with the best label so far (both rows: τ*(p)); getting on uses round k − 1 only. Frame by frame: start at B, the first marked stop (A did not change, so it cannot catch anything new); B: board T3 (8:14); C: T3 at 8:20 beats 8:38, new label, mark C; D: 7:50 catches T2 (7:54), earlier than T3 at D (8:24): switch; E: 7:25 catches T1 (7:31): switch; F: T1 at 7:35, new label, mark F. The current trip is always the earliest trip entered so far; trips of a route do not overtake each other, so switching only ever goes to earlier trips. Why start at the first marked stop and not where the route was boarded in the previous round: B was improved in round k − 1, possibly by another route; started at D, the scan would miss boarding T3 at B and the new label at C. After all routes: footpaths from the marked stops. Pruning: mark p only if the arrival is also earlier than τ*(t), the best arrival at the target.
 :::
 
 # RAPTOR, round by round
@@ -102,7 +182,7 @@ About 5 minutes. Draw one route as a line of stops on the board: the "current tr
 [What does round 4 do?]{.ask}
 
 ::: notes
-About 8 minutes; three clicks. Round 1: route H-Bahn from Campus Süd: board 7:56, get off at Universität 8:00. Round 2: marked: Universität. S1 eastwards: board S1 b at 8:04 (8:00 + 2 min change), Dortmund Hbf 8:12. S1 westwards: S1 a at 8:01 is too early, board S1 c at 8:21: Bochum 8:40, Essen 9:01. Round 3: marked Dortmund Hbf, Bochum, Essen. RE from Dortmund Hbf: RE a (8:09) too early, RE b at 8:17: Bochum 8:27, Essen 8:39. Answer: round 4 starts from Bochum (8:27) but finds no improvement (the next S1 from Bochum arrives at 9:01); no stop is marked, RAPTOR stops. Result: Essen with 2 trips at 9:01, with 3 trips at 8:39: both Pareto-optimal.
+About 5 minutes; three clicks (the route scan itself was the previous slide, so go faster here). Round 1: route H-Bahn from Campus Süd: board 7:56, get off at Universität 8:00. Round 2: marked: Universität. S1 eastwards: board S1 b at 8:04 (8:00 + 2 min change), Dortmund Hbf 8:12. S1 westwards: S1 a at 8:01 is too early, board S1 c at 8:21: Bochum 8:40, Essen 9:01. Round 3: marked Dortmund Hbf, Bochum, Essen. RE from Dortmund Hbf: RE a (8:09) too early, RE b at 8:17: Bochum 8:27, Essen 8:39. Answer: round 4 starts from Bochum (8:27) but finds no improvement (the next S1 from Bochum arrives at 9:01); no stop is marked, RAPTOR stops. Result: Essen with 2 trips at 9:01, with 3 trips at 8:39: both Pareto-optimal, the two journeys from the start of the lecture.
 :::
 
 # RAPTOR, live
@@ -114,7 +194,7 @@ About 8 minutes; three clicks. Round 1: route H-Bahn from Campus Süd: board 7:5
 ![RAPTOR on the example, Campus Süd 7:50 to Essen Hbf: after round 3 the Pareto set is 9:01 with two trips and 8:39 with three trips](figures/transit-raptor.png){.demo-print .wide .nocap}
 
 ::: notes
-About 3 minutes. Round k scans every route that serves a stop improved in round k − 1, from the first such stop on; in the list, "board 8:32 at DO, then 8:21 at UNI" is the step "catch an earlier trip": a later stop of the route was reached in the previous round early enough for an earlier trip. Answer to the question: round 2 improved Dortmund Hbf (8:12), Bochum Hbf (8:40) and Essen Hbf (9:01), so round 3 scans every route that leaves one of them: the S1 towards Essen from Dortmund Hbf (it catches the 8:21 at Universität again, no improvement), the S1 towards Dortmund from Bochum Hbf (nothing new) and the RE from Dortmund Hbf (8:17: Bochum 8:27, Essen 8:39). Essen Hbf is the last stop of its routes, so no route starts there. Round 4 improves nothing, so RAPTOR stops. "full timetable" and the slider as in lecture 6. With a GTFS feed (tools/make_transit_demo.py) the same code runs on a real network.
+About 3 minutes; only when on time. Round k scans every route that serves a stop improved in round k − 1, from the first such stop on; in the list, "board 8:32 at DO, then 8:21 at UNI" is the step "catch an earlier trip": a later stop of the route was reached in the previous round early enough for an earlier trip. Answer to the question: round 2 improved Dortmund Hbf (8:12), Bochum Hbf (8:40) and Essen Hbf (9:01), so round 3 scans every route that leaves one of them: the S1 towards Essen from Dortmund Hbf (it catches the 8:21 at Universität again, no improvement), the S1 towards Dortmund from Bochum Hbf (nothing new) and the RE from Dortmund Hbf (8:17: Bochum 8:27, Essen 8:39). Essen Hbf is the last stop of its routes, so no route starts there. Round 4 improves nothing, so RAPTOR stops. "full timetable" and the slider work as in the Connection Scan demo. With a GTFS feed (tools/make_transit_demo.py) the same code runs on a real network.
 :::
 
 # Why RAPTOR is fast, and correct
@@ -126,20 +206,10 @@ About 3 minutes. Round k scans every route that serves a stop improved in round 
 
 [Delling, Pajor, Werneck (2015)]{.source}
 
-[Why must a route be scanned from its first marked stop, not from where the trip was boarded last round?]{.ask}
+[Why may the scan start at the first marked stop, and not at the first stop of the route?]{.ask}
 
 ::: notes
-About 5 minutes. Induction: a best journey with k trips consists of a best journey with k−1 trips to some stop p, a change, and one trip from p; round k tries exactly these trips. Answer to the question: in round k a better label may now be available at an earlier stop of the route, which allows an earlier trip from there.
-:::
-
-# Profiles: rRAPTOR
-
-- Question: best journeys for **every** departure between 7:00 and 9:00
-- Run RAPTOR once per departure time at $s$, **latest first**
-- Do **not** reset the labels between runs: later departures can only arrive later, so their labels prune the earlier runs
-
-::: notes
-About 4 minutes. rRAPTOR (range RAPTOR, Delling et al. 2015). Self-pruning: a journey departing earlier that arrives later than one departing later is dominated. This is what "range" means in OpenTripPlanner's "multi-criteria range RAPTOR".
+About 4 minutes. Induction: a best journey with k trips consists of a best journey with k−1 trips to some stop p, a change, and one trip from p; round k tries exactly these trips. Answer to the question: the stops before the first marked stop did not change in round k − 1, so from them the scan could only catch the trips they already caught in round k − 1: nothing new. It must not start later either, for example where the route was boarded in the last round: a marked stop may lie before that stop, like B on slide 12. Profiles (all departures in a range): rRAPTOR, additional material.
 :::
 
 # More criteria: McRAPTOR
@@ -152,7 +222,7 @@ About 4 minutes. rRAPTOR (range RAPTOR, Delling et al. 2015). Self-pruning: a jo
 [Delling, Pajor, Werneck (2015); Delling, Dibbelt, Pajor (2019)]{.source}
 
 ::: notes
-About 5 minutes. Same idea as the bags of MC-Dijkstra in lecture 6, now per round. Restricted Pareto sets (Delling, Dibbelt, Pajor 2019): only keep journeys that are not much worse than the best one in any criterion, and compute them much faster. OpenTripPlanner 2 uses multi-criteria range RAPTOR with such restrictions (filters on slack in arrival time and transfers).
+About 4 minutes. Same idea as the bags of MC-Dijkstra in lecture 6, now per round. Restricted Pareto sets (Delling, Dibbelt, Pajor 2019): only keep journeys that are not much worse than the best one in any criterion, and compute them much faster. OpenTripPlanner 2 uses multi-criteria range RAPTOR with such restrictions (filters on slack in arrival time and transfers).
 :::
 
 # Trip-Based routing
@@ -165,19 +235,19 @@ About 5 minutes. Same idea as the bags of MC-Dijkstra in lecture 6, now per roun
 [Witt (2015)]{.source}
 
 ::: notes
-About 7 minutes. The example: H-Bahn (level 1) → S1 b and S1 c (level 2) → RE b (level 3); arrivals at Essen 9:01 (level 2) and 8:39 (level 3): the same Pareto set as RAPTOR. Deleting transfers: U-turns (the next stop of the new trip is the previous stop of the current trip; dropped if changing at that previous stop was possible), and transfers that never lead to an earlier arrival anywhere. The queue holds trip segments (trip, first stop reached); each trip is processed from the earliest stop at which it was reached.
+About 5 minutes; when behind, only the two bullets (1 minute). The example: H-Bahn (level 1) → S1 b and S1 c (level 2) → RE b (level 3); arrivals at Essen 9:01 (level 2) and 8:39 (level 3): the same Pareto set as RAPTOR. Deleting transfers: U-turns (the next stop of the new trip is the previous stop of the current trip; dropped if changing at that previous stop was possible), and transfers that never lead to an earlier arrival anywhere. The queue holds trip segments (trip, first stop reached); each trip is processed from the earliest stop at which it was reached.
 :::
 
 # Even faster, and a warning
 
-- **FLASH-TB** (arc flags + Trip-Based): about 0.5 ms per query for Germany with less than 1 GB (Großmann et al. 2026)
-- **T-REX:** under 10 ms for Europe, real-time updates in seconds (Sauer, Steil, Witt, ESA 2026)
-- **Warning:** in 2023 a subtle error in the published transfer preprocessing of Trip-Based variants was found; some queries had been answered incorrectly
+- **FLASH-TB** (arc flags + Trip-Based): below 1 ms per query on country-wide networks, with much less memory than comparable methods (Großmann et al. 2026)
+- **T-REX:** under 10 ms for all of Europe, real-time updates in a few seconds (Sauer, Steil, Witt 2026)
+- **Warning:** in 2023, an error was found in the transfer precomputation of Trip-Based: two faster variants answered some queries incorrectly
 
 [Why is it useful to keep a simple algorithm like CSA around, even if it is slower?]{.ask}
 
 ::: notes
-About 4 minutes. Großmann, Sauer, Schulz, Steil (SEA 2023, Arc-Flags meet Trip-Based routing) describe the previously unnoticed error in the transfer precomputation that made TB-CST and Arc-Flag TB answer some queries incorrectly (check before the lecture whether this is in the SEA 2023 paper or in the FLASH-TB journal version). Answer to the question: a simple, obviously correct algorithm is the reference for testing (compare answers on many random queries). The T-REX paper is very recent (ESA 2026); check the final numbers before the lecture.
+About 2 minutes. Großmann, Sauer, Schulz and Steil (SEA 2023) found the issue in the transfer precomputation used by TB-CST and their own Arc-Flag TB: TB-CST answered over 20 % of the queries incorrectly on some networks, Arc-Flag TB 1–6 %. FLASH-TB (Transportation Science 2026) reconciles the pruning rules and answers correctly. T-REX (ESA 2026): Europe with local and long-distance transit, a speed-up of 20 over Trip-Based and of 80 over algorithms without preprocessing, two minutes of precomputation. Answer to the question: a simple, obviously correct algorithm is the reference for testing (compare the answers on many random queries).
 :::
 
 # Bike and train
@@ -191,7 +261,7 @@ About 4 minutes. Großmann, Sauer, Schulz, Steil (SEA 2023, Arc-Flags meet Trip-
 [Would you cycle 4 km to a faster train? How would a planner know?]{.ask}
 
 ::: notes
-About 4 minutes. Sustainability link: bike + train can replace car trips that neither mode alone could replace. Map (to come): stops reachable by bike in 10 minutes from TU Dortmund versus on foot.
+About 3 minutes. Sustainability link: bike + train can replace car trips that neither mode alone could replace. In 10 minutes by bike (about 3 km) a cyclist reaches many more stops than a pedestrian (about 800 m): about 14 times the area.
 :::
 
 # ULTRA: shortcuts for the first and last mile
@@ -204,7 +274,7 @@ About 4 minutes. Sustainability link: bike + train can replace car trips that ne
 [Baum, Buchhold, Sauer, Wagner, Zündorf (2019); Potthoff, Sauer (2022); Sauer, Wagner, Zündorf (2020)]{.source}
 
 ::: notes
-About 6 minutes. ULTRA = UnLimited TRAnsfers. Key insight: although walking between any two stops is allowed, only few such transfers are part of an optimal journey; the preprocessing finds them by running small searches in the combined network. Then any timetable algorithm works as with ordinary footpaths. Potthoff and Sauer (2022): three criteria (arrival, trips, walking or cycling time). Delays: Bez and Sauer (2024) make the shortcuts robust to delays (additional slide).
+About 4 minutes. ULTRA = UnLimited TRAnsfers. Key insight: although walking between any two stops is allowed, only few such transfers are part of an optimal journey; the preprocessing finds them by running small searches in the combined network. Then any timetable algorithm works as with ordinary footpaths. Potthoff and Sauer (2022): three criteria (arrival, trips, walking or cycling time). Delays: Bez and Sauer (2024) make the shortcuts robust to delays (additional slide).
 :::
 
 # Overview
@@ -221,7 +291,7 @@ About 6 minutes. ULTRA = UnLimited TRAnsfers. Key insight: although walking betw
 :::
 
 ::: notes
-About 3 minutes. Transfer patterns (Bast et al. 2010) were covered last year in detail; now one line (additional slide). The choice in practice: RAPTOR variants when flexibility (criteria, real-time changes) matters, preprocessing-based methods for the fastest answers on static timetables.
+About 2 minutes. Transfer patterns (Bast et al. 2010) were covered last year in detail; now one line (additional slide). The choice in practice: RAPTOR variants when flexibility (criteria, real-time changes) matters, preprocessing-based methods for the fastest answers on static timetables.
 :::
 
 # Block 2 in one slide
@@ -234,31 +304,43 @@ About 3 minutes. Transfer patterns (Bast et al. 2010) were covered last year in 
 [Which of these would you need for a planner for wheelchair users in Dortmund?]{.ask}
 
 ::: notes
-About 3 minutes. Answer (open): accessibility criteria on the road and station network (lecture 6 and the guest lecture), timetables with step-free transfers (longer change times, only accessible stops), multi-criteria journeys (arrival time against walking distance or number of lifts). Good project topic.
+About 2 minutes. Answer (open): accessibility criteria on the road and station network (lecture 6 and the guest lecture), timetables with step-free transfers (longer change times, only accessible stops), multi-criteria journeys (arrival time against walking distance or number of lifts). Good project topic.
 :::
 
 # Projects from this block
 
-- Bike + S-Bahn in the Ruhr area: OpenTripPlanner with OpenVRR data
-- Multi-criteria bicycle routes in Dortmund on OpenStreetMap: fast, quiet, flat
-- Accessibility: which stops are step-free reachable within 30 minutes?
+- **Bike and train:** journeys that combine cycling and public transport
+- **Several criteria:** which criteria matter, for whom, and how to compute and show the trade-offs
+- **Real timetables:** the algorithms of this block on open data, from the earliest arrival to robust journeys
 
 ::: notes
-About 1 minute; only if the project assignment is still open. Ideas, not a fixed list.
+About 1 minute; only if the project assignment is still open. Directions, not fixed topics: the students choose the question, the data and the algorithmic core themselves; their own ideas are welcome.
 :::
 
 # Next steps
 
+- **Today, 14:15, OH14 E02:** in-class exercise: timetables as graphs, Connection Scan and RAPTOR by hand
 - **Tuesday, 15 December:** block 3, energy-efficient algorithms
-- Exercise: RAPTOR by hand, Trip-Based transfers
 
 ::: notes
-Teaser for block 3: a farm with solar panels and a feed mill: when should the mill run? (literature in prep/energie-pv-scheduling-literatur.md). The exercise line is a suggestion; 2025 sheet A5 had CSA and RAPTOR (Witten Hbf to TU Dortmund).
+Teaser for block 3: a farm with solar panels and a feed mill: when should the mill run?
 :::
 
 # Additional material {.section}
 
 For self-study and the tutorial
+
+# Profiles: rRAPTOR
+
+- Question: best journeys for **every** departure between 7:00 and 9:00
+- Run RAPTOR once per departure time at $s$, **latest first**
+- Do **not** reset the labels between runs: later departures can only arrive later, so their labels prune the earlier runs
+
+[Delling, Pajor, Werneck (2015)]{.source}
+
+::: notes
+rRAPTOR (range RAPTOR). Self-pruning: a journey departing earlier that arrives later than one departing later is dominated. This is what "range" means in OpenTripPlanner's "multi-criteria range RAPTOR".
+:::
 
 # RAPTOR in pseudocode
 
@@ -296,14 +378,14 @@ for k = 1, 2, ...:
 
 # Check your understanding
 
-1. Why does RAPTOR return the Pareto set over arrival time and number of trips for free?
-2. In round $k$, why is $\tau_{k-1}(p)$ used for getting on, but $\tau^*(p)$ for pruning?
-3. Which transfers can Trip-Based routing delete in preprocessing?
+1. Why may CSA stop once a connection departs at or after the current arrival time at $t$?
+2. Why does RAPTOR give the Pareto set over arrival time and number of trips for free?
+3. In round $k$, why is $\tau_{k-1}(p)$ used for getting on, but $\tau^*(p)$ for pruning?
 4. Why can unlimited walking not simply be modelled as footpaths between all stops?
 
 ## Possible answers {.fragment .info}
 
-1\. Round $k$ is exactly "at most $k$ trips". 2. Getting on must respect the trip budget $k-1$; pruning may use any better label. 3. U-turns and transfers that never improve any arrival. 4. Quadratically many pairs, mostly useless; ULTRA keeps only those needed by some optimal journey.
+1\. Later connections depart, so arrive, no earlier: they cannot improve $t$. 2. Round $k$ is exactly "at most $k$ trips". 3. Getting on must respect the trip budget $k-1$; pruning may use any better label. 4. Quadratically many pairs, mostly useless; ULTRA keeps only those some optimal journey needs.
 
 # References (1)
 
@@ -313,12 +395,13 @@ for k = 1, 2, ...:
 - Bez, D., Sauer, J. (2024). Fast and delay-robust multimodal journey planning. *ALENEX 2024*, 105–117.
 - Delling, D., Dibbelt, J., Pajor, T. (2019). Fast and exact public transit routing with restricted Pareto sets. *ALENEX 2019*.
 - Delling, D., Pajor, T., Werneck, R. F. (2015). Round-based public transit routing. *Transportation Science* 49(3), 591–604.
+- Dibbelt, J., Pajor, T., Strasser, B., Wagner, D. (2018). Connection scan algorithm. *ACM Journal of Experimental Algorithmics* 23, 1.7. <https://doi.org/10.1145/3274661>
+- Dibbelt, J., Strasser, B., Wagner, D. (2014). Delay-robust journeys in timetable networks with minimum expected arrival time. *ATMOS 2014*.
 :::
 
 # References (2)
 
 ::: refs
-- Dibbelt, J., Strasser, B., Wagner, D. (2014). Delay-robust journeys in timetable networks with minimum expected arrival time. *ATMOS 2014*.
 - Großmann, E., Sauer, J., Schulz, C., Steil, P. (2023). Arc-flags meet Trip-Based public transit routing. *SEA 2023*, LIPIcs 265, 16.
 - Großmann, E., Sauer, J., Schulz, C., Steil, P., Witt, S. (2026). FLASH-TB: integrating arc-flags and Trip-Based public transit routing. *Transportation Science* 60(2), 242–263.
 - Pereira, R. H. M., Saraiva, M., Herszenhut, D., Braga, C. K. V., Conway, M. W. (2021). r5r: rapid realistic routing on multimodal transport networks with R5 in R. *Findings*.
