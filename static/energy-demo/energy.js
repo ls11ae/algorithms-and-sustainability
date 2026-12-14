@@ -1,32 +1,7 @@
 /* Algorithms for the energy demo of "Algorithms and Sustainability" (lecture 8). Own work, CC BY 4.0.
-   Runs in the browser (window.Energy) and in Node. The farm day is invented (as on the slides,
-   tools/make_energy_figures.py); YDS works with exact fractions when all times are integers. */
+   Runs in the browser (window.Energy) and in Node. YDS works with exact fractions when all times are integers. */
 (function (root) {
   'use strict';
-
-  // ---------------------------------------------------------------- the farm (invented numbers)
-  const r1 = x => Math.round(x * 10) / 10;
-  function farm() {
-    const g = [], base = [], surplus = [], buy = [], feed = [];
-    for (let h = 0; h < 24; h++) {
-      const s = Math.sin(Math.PI * (h + 0.5 - 6.5) / 14);
-      g.push(r1(70 * Math.pow(Math.max(0, s), 1.2)));
-      base.push(12 + ((h >= 5 && h <= 7) || (h >= 16 && h <= 18) ? 10 : 0));
-      surplus.push(r1(Math.max(70 * Math.pow(Math.max(0, s), 1.2) - base[h], 0)));
-      buy.push(r1(30 + 8 * Math.exp(-(((h - 8) / 1.5) ** 2)) + 12 * Math.exp(-(((h - 19) / 1.5) ** 2)) - 6 * Math.exp(-(((h - 13) / 2.5) ** 2))));
-      feed.push(7);
-    }
-    return { g, base, surplus, buy, feed, kw: 50, hours: 3, window: [6, 20] };
-  }
-  // cost (euro) of running the mill from `start` for F.hours hours: lost feed-in for own power, price for the rest
-  function millCost(F, start) {
-    let own = 0, grid = 0, ownC = 0, gridC = 0;
-    for (let h = start; h < start + F.hours; h++) {
-      const o = Math.min(F.kw, F.surplus[h]);
-      own += o; grid += F.kw - o; ownC += o * F.feed[h]; gridC += (F.kw - o) * F.buy[h];
-    }
-    return { own, grid, ownC: ownC / 100, gridC: gridC / 100, cost: (ownC + gridC) / 100 };
-  }
 
   // ---------------------------------------------------------------- YDS (Yao, Demers, Shenker 1995)
   const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
@@ -125,7 +100,7 @@
     return out;
   }
 
-  const Energy = { farm, millCost, yds, edfPieces, energyOf, avr, PD, idlePeriods, frac };
+  const Energy = { yds, edfPieces, energyOf, avr, PD, idlePeriods, frac };
   if (typeof module !== 'undefined' && module.exports) module.exports = Energy;
   else root.Energy = Energy;
 })(typeof window !== 'undefined' ? window : globalThis);

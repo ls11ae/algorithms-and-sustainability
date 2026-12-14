@@ -1,6 +1,5 @@
 /* Interactive demos for lecture 8 (energy-efficient algorithms), Algorithms and Sustainability. CC BY 4.0.
-   URL parameters: mode=mill|yds|power  ui=full|compact  modes=0 (hide the mode buttons)
-   mill: start=<hour>  state=final (show the cheapest window and all costs)
+   URL parameters: mode=yds|power (default: yds)  ui=full|compact  modes=0 (hide the mode buttons)
    yds: k=<rounds shown> (default: all)  avr=1 (show the online AVR profile)  alpha=2|3
    power: long=<share of long idle periods, 0..1>  n=<periods>  beta=<wake-up energy, J>  state=final */
 (function () {
@@ -32,93 +31,13 @@
     c.fillStyle = o.color || COL.ink; c.fillText(t, x, y);
   }
   function axisLine(x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = '#b9bcc0'; c.lineWidth = 1; c.stroke(); }
-  const euro = x => '€' + x.toFixed(2);
   const fr = f => (f.d === 1 ? String(f.n) : `${f.n}/${f.d}`);
-  let mode = P.get('mode') || 'mill', timer = 0;
+  let mode = P.get('mode') === 'power' ? 'power' : 'yds', timer = 0;
   const stopTimer = () => { clearInterval(timer); timer = 0; };
   function btn(label, fn, cls) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; if (cls) b.className = cls; $('ctl').appendChild(b); return b; }
   function sep() { const s = document.createElement('span'); s.className = 'sep'; $('ctl').appendChild(s); }
 
-  // ============================================================ 1) the feed mill
-  const F = E.farm();
-  const mill = { start: P.get('start') !== null ? +P.get('start') : 8, tried: new Map(), best: -1 };
-  const millStarts = []; for (let s = F.window[0]; s <= F.window[1] - F.hours; s++) millStarts.push(s);
-  function millSetup() {
-    btn('▶ Try all windows', () => {
-      stopTimer(); mill.tried.clear(); mill.best = -1; let i = 0;
-      timer = setInterval(() => {
-        if (i >= millStarts.length) { stopTimer(); mill.best = bestStart(); mill.start = mill.best; draw(); return; }
-        mill.start = millStarts[i++]; mill.tried.set(mill.start, E.millCost(F, mill.start).cost); draw();
-      }, 420);
-    }, 'run');
-    btn('Cheapest', () => { stopTimer(); for (const s of millStarts) mill.tried.set(s, E.millCost(F, s).cost); mill.best = bestStart(); mill.start = mill.best; draw(); });
-    btn('Reset', () => { stopTimer(); mill.tried.clear(); mill.best = -1; mill.start = 8; draw(); });
-    if (P.get('state') === 'final') { for (const s of millStarts) mill.tried.set(s, E.millCost(F, s).cost); mill.best = bestStart(); mill.start = mill.best; }
-    else mill.tried.set(mill.start, E.millCost(F, mill.start).cost);
-  }
-  const bestStart = () => millStarts.reduce((b, s) => (E.millCost(F, s).cost < E.millCost(F, b).cost ? s : b), millStarts[0]);
-  let millGeo = null;
-  function drawMill() {
-    const L = 58, R = 58, T = 34, h1 = Math.round(H * 0.56), x0 = L, x1 = W - R;
-    const X = h => x0 + (h / 24) * (x1 - x0), YK = kw => T + h1 - (kw / 80) * h1, YP = ct => T + h1 - (ct / 50) * h1;
-    millGeo = { X, YK, x0, x1, T, h1 };
-    // axes
-    axisLine(x0, T + h1, x1, T + h1); axisLine(x0, T, x0, T + h1); axisLine(x1, T, x1, T + h1);
-    for (let h = 0; h <= 24; h += 3) text(`${h}:00`, X(h), T + h1 + 12, { align: 'center', color: COL.grey, size: fs - 1 });
-    for (let kw = 0; kw <= 80; kw += 20) { text(String(kw), x0 - 6, YK(kw), { align: 'right', color: COL.grey, size: fs - 1 }); }
-    for (let ct = 0; ct <= 50; ct += 10) { text(String(ct), x1 + 6, YP(ct), { color: COL.grey, size: fs - 1 }); }
-    text('kW', x0 - 6, T - 14, { align: 'right', color: COL.grey, size: fs - 1 });
-    text('ct/kWh', x1 + 6, T - 14, { color: COL.grey, size: fs - 1 });
-    // PV surplus (bars) and the mill block
-    for (let h = 0; h < 24; h++) {
-      if (F.surplus[h] <= 0) continue;
-      c.fillStyle = COL.paleSun; c.fillRect(X(h) + 1, YK(F.surplus[h]), X(h + 1) - X(h) - 2, YK(0) - YK(F.surplus[h]));
-    }
-    const s = mill.start;
-    for (let h = s; h < s + F.hours; h++) {
-      const own = Math.min(F.kw, F.surplus[h]);
-      c.fillStyle = 'rgba(242, 183, 5, 0.85)'; c.fillRect(X(h) + 1, YK(own), X(h + 1) - X(h) - 2, YK(0) - YK(own));
-      if (own < F.kw) { c.fillStyle = 'rgba(221, 19, 103, 0.55)'; c.fillRect(X(h) + 1, YK(F.kw), X(h + 1) - X(h) - 2, YK(own) - YK(F.kw)); }
-    }
-    c.strokeStyle = COL.orange; c.lineWidth = 3; c.strokeRect(X(s), YK(F.kw), X(s + F.hours) - X(s), YK(0) - YK(F.kw));
-    text('feed mill 50 kW · 3 h  ↔ drag', X(s + F.hours / 2), YK(F.kw) - 12, { align: 'center', bold: true, color: COL.orange, halo: true });
-    // prices
-    c.beginPath(); for (let h = 0; h < 24; h++) (h ? c.lineTo : c.moveTo).call(c, X(h + 0.5), YP(F.buy[h]));
-    c.strokeStyle = COL.red; c.lineWidth = 2.6; c.stroke();
-    for (let h = 0; h < 24; h++) { c.beginPath(); c.arc(X(h + 0.5), YP(F.buy[h]), 2.6, 0, 2 * Math.PI); c.fillStyle = COL.red; c.fill(); }
-    c.beginPath(); c.moveTo(X(0), YP(7)); c.lineTo(X(24), YP(7)); c.setLineDash([6, 4]); c.strokeStyle = COL.green; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
-    text('buy', X(23.9), YP(F.buy[23]) - 12, { align: 'right', color: COL.red, bold: true, halo: true });
-    text('sell (feed-in) 7 ct', X(23.9), YP(7) - 11, { align: 'right', color: COL.green, bold: true, halo: true });
-    text('PV surplus', X(16.5), YK(F.surplus[16]) - 12, { align: 'center', color: '#a07800', bold: true, halo: true });
-    c.fillStyle = 'rgba(242, 183, 5, 0.85)'; c.fillRect(x0 + 12, T + 6, 14, 12); text('own solar power', x0 + 32, T + 12, { size: fs - 1 });
-    c.fillStyle = 'rgba(221, 19, 103, 0.55)'; c.fillRect(x0 + 12, T + 26, 14, 12); text('bought from the grid', x0 + 32, T + 32, { size: fs - 1 });
-    // cost bars by start hour
-    const b0 = T + h1 + 44, bh = H - b0 - 34;
-    const maxC = 55, Yc = v => b0 + bh - (v / maxC) * bh;
-    axisLine(x0, b0 + bh, x1, b0 + bh);
-    text('cost by start hour', x0, b0 - 8, { color: COL.grey, size: fs - 1 });
-    for (const st of millStarts) {
-      const v = mill.tried.get(st);
-      const bx = X(st) + 3, bw = X(st + 1) - X(st) - 6;
-      if (v === undefined) { c.strokeStyle = '#e1e3e5'; c.strokeRect(bx, b0 + bh - 2, bw, 2); continue; }
-      c.fillStyle = st === mill.best ? COL.green : st === mill.start ? COL.orange : '#c4c7cb';
-      c.fillRect(bx, Yc(v), bw, b0 + bh - Yc(v));
-      text(v.toFixed(2), bx + bw / 2, Yc(v) - 9, { align: 'center', size: fs - 3, color: st === mill.best ? COL.green : COL.ink });
-    }
-    for (const st of millStarts) text(`${st}`, X(st + 0.5), b0 + bh + 11, { align: 'center', size: fs - 2, color: COL.grey });
-    const m = E.millCost(F, s);
-    $('info').innerHTML = `<b>${s}:00–${s + F.hours}:00</b>: own solar ${m.own.toFixed(0)} kWh (lost feed-in ${euro(m.ownC)}) + grid ${m.grid.toFixed(0)} kWh (${euro(m.gridC)}) = <b>${euro(m.cost)}</b>` +
-                       (mill.best >= 0 ? ` · cheapest: <b style="color:${COL.green}">${mill.best}:00</b>` : '');
-  }
-  function millDrag(ev, kind) {
-    if (!millGeo) return;
-    const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left;
-    const h = (mx - millGeo.x0) / (millGeo.x1 - millGeo.x0) * 24;
-    const s = Math.max(F.window[0], Math.min(F.window[1] - F.hours, Math.round(h - F.hours / 2)));
-    if (s !== mill.start || kind === 'down') { stopTimer(); mill.start = s; mill.tried.set(s, E.millCost(F, s).cost); draw(); }
-  }
-
-  // ============================================================ 2) YDS
+  // ============================================================ 1) YDS
   const defJobs = [{ name: 'J1', r: 0, d: 8, w: 4 }, { name: 'J2', r: 2, d: 6, w: 6 }, { name: 'J3', r: 5, d: 10, w: 3 }, { name: 'J4', r: 9, d: 12, w: 2 }];
   const Y = { jobs: defJobs.map(j => Object.assign({}, j)), T: 12, k: -1, avr: P.get('avr') === '1', alpha: +(P.get('alpha') || 3), rounds: [], pieces: [] };
   function ydsCompute() { Y.rounds = E.yds(Y.jobs); Y.pieces = E.edfPieces(Y.rounds, Y.jobs); if (Y.k < 0 || Y.k > Y.rounds.length) Y.k = Y.rounds.length; }
@@ -206,7 +125,7 @@
     Y.k = -1; ydsCompute(); draw();
   }
 
-  // ============================================================ 3) power-down = ski rental
+  // ============================================================ 2) power-down = ski rental
   const PW = { beta: +(P.get('beta') || 10), long: P.get('long') !== null ? +P.get('long') : 0.3, n: +(P.get('n') || 60), seed: 7, k: 0, adversary: false, L: [] };
   const STRATS = [['opt', 'offline optimum', COL.green], ['never', 'never sleep', COL.grey], ['always', 'sleep at once', COL.purple],
                   ['breakeven', 'sleep after β (2-competitive)', COL.blue], ['random', 'randomised (e/(e−1) ≈ 1.58)', COL.orange]];
@@ -261,24 +180,23 @@
   // ============================================================ common
   function draw() {
     c.clearRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
-    if (mode === 'mill') drawMill(); else if (mode === 'yds') drawYds(); else drawPower();
+    if (mode === 'yds') drawYds(); else drawPower();
     for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === mode);
   }
   function setMode(m) {
     stopTimer(); mode = m; $('ctl').innerHTML = ''; $('info').innerHTML = '';
-    if (m === 'mill') millSetup(); else if (m === 'yds') ydsSetup(); else pwSetup();
+    if (m === 'yds') ydsSetup(); else pwSetup();
     resize(); draw();
   }
   for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
   cv.addEventListener('pointerdown', ev => {
     const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
-    if (mode === 'mill') { drag = { mill: true }; millDrag(ev, 'down'); cv.setPointerCapture(ev.pointerId); }
-    else if (mode === 'yds') { const h = ydsHit(mx, my); if (h) { stopTimer(); drag = h; cv.setPointerCapture(ev.pointerId); } }
+    if (mode === 'yds') { const h = ydsHit(mx, my); if (h) { stopTimer(); drag = h; cv.setPointerCapture(ev.pointerId); } }
   });
   cv.addEventListener('pointermove', ev => {
     if (!drag) return;
     const r = cv.getBoundingClientRect();
-    if (drag.mill) millDrag(ev, 'move'); else ydsDrag(ev.clientX - r.left);
+    ydsDrag(ev.clientX - r.left);
   });
   cv.addEventListener('pointerup', () => { drag = null; });
   window.addEventListener('keydown', ev => {
