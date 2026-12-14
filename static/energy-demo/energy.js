@@ -1,4 +1,4 @@
-/* Algorithms for the energy demo of "Algorithms and Sustainability" (lecture 9). Own work, CC BY 4.0.
+/* Algorithms for the energy demo of "Algorithms and Sustainability" (lecture 8). Own work, CC BY 4.0.
    Runs in the browser (window.Energy) and in Node. The farm day is invented (as on the slides,
    tools/make_energy_figures.py); YDS works with exact fractions when all times are integers. */
 (function (root) {

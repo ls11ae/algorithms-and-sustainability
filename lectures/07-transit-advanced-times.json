@@ -1,0 +1,142 @@
+[
+    {
+        "slideId": "title-slide",
+        "timeIn": "0",
+        "timeOut": "18.001"
+    },
+    {
+        "slideId": "plan-for-today",
+        "timeIn": "18.001",
+        "timeOut": "81.014"
+    },
+    {
+        "slideId": "where-we-stopped",
+        "timeIn": "81.014",
+        "timeOut": "203.358"
+    },
+    {
+        "slideId": "block-2-route-planning",
+        "timeIn": "203.358",
+        "timeOut": "214.152"
+    },
+    {
+        "slideId": "timetables-as-graphs",
+        "timeIn": "214.152",
+        "timeOut": "711.985"
+    },
+    {
+        "slideId": "connection-scan-algorithm",
+        "timeIn": "711.985",
+        "timeOut": "942.978"
+    },
+    {
+        "slideId": "connection-scan-step-by-step",
+        "timeIn": "942.978",
+        "timeOut": "1322.57"
+    },
+    {
+        "slideId": "connection-scan-live",
+        "timeIn": "1322.57",
+        "timeOut": "1381.759"
+    },
+    {
+        "slideId": "why-csa-is-correct-and-fast",
+        "timeIn": "1381.759",
+        "timeOut": "1653.748"
+    },
+    {
+        "slideId": "journey-planners-in-practice",
+        "timeIn": "1653.748",
+        "timeOut": "2055.455"
+    },
+    {
+        "slideId": "raptor-rounds",
+        "timeIn": "2055.455",
+        "timeOut": "2112.171"
+    },
+    {
+        "slideId": "journey-planners-in-practice",
+        "timeIn": "2112.171",
+        "timeOut": "2123.229"
+    },
+    {
+        "slideId": "raptor-rounds",
+        "timeIn": "2123.229",
+        "timeOut": "2254.871"
+    },
+    {
+        "slideId": "scanning-a-route",
+        "timeIn": "2254.871",
+        "timeOut": "2680.815"
+    },
+    {
+        "slideId": "raptor-round-by-round",
+        "timeIn": "2680.815",
+        "timeOut": "2684.335"
+    },
+    {
+        "slideId": "scanning-a-route",
+        "timeIn": "2684.335",
+        "timeOut": "2686.831"
+    },
+    {
+        "slideId": "raptor-rounds",
+        "timeIn": "2686.831",
+        "timeOut": "2732.013"
+    },
+    {
+        "slideId": "scanning-a-route",
+        "timeIn": "2732.013",
+        "timeOut": "2740.465"
+    },
+    {
+        "slideId": "raptor-round-by-round",
+        "timeIn": "2740.465",
+        "timeOut": "2900.449"
+    },
+    {
+        "slideId": "raptor-live",
+        "timeIn": "2900.449",
+        "timeOut": "3004.056"
+    },
+    {
+        "slideId": "why-raptor-is-fast-and-correct",
+        "timeIn": "3004.056",
+        "timeOut": "3168.029"
+    },
+    {
+        "slideId": "more-criteria-mcraptor",
+        "timeIn": "3168.029",
+        "timeOut": "3321.958"
+    },
+    {
+        "slideId": "trip-based-routing",
+        "timeIn": "3321.958",
+        "timeOut": "3442.134"
+    },
+    {
+        "slideId": "even-faster-and-a-warning",
+        "timeIn": "3442.134",
+        "timeOut": "3568.144"
+    },
+    {
+        "slideId": "bike-and-train",
+        "timeIn": "3568.144",
+        "timeOut": "3693.28"
+    },
+    {
+        "slideId": "ultra-shortcuts-for-the-first-and-last-mile",
+        "timeIn": "3693.28",
+        "timeOut": "3782.494"
+    },
+    {
+        "slideId": "overview",
+        "timeIn": "3782.494",
+        "timeOut": "3867.493"
+    },
+    {
+        "slideId": "block-2-in-one-slide",
+        "timeIn": "3867.493",
+        "timeOut": "4107.297"
+    }
+]

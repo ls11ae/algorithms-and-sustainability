@@ -17,9 +17,9 @@ INF-MSc-603), TU Dortmund University, Prof. Dr. Kevin Buchin.
 | `lectures/05-route-planning-deck.md` | lecture 5 (10 Nov 2026), with speaker notes and live demos on the Dortmund bicycle network (iframes of `static/routing-demo/`; the PDF shows images of the same runs) |
 | `lectures/06-multicriteria-transit-deck.md` | lecture 6 (24 Nov 2026), with speaker notes and live demos (weighted sums and MC-Dijkstra on the Dortmund map, Connection Scan); linked in `index.md` since 17 Nov; the transit part uses a made-up timetable (real VRR data still to come) |
 | `lectures/07-transit-advanced-deck.md` | lecture 7 (8 Dec 2026; no lecture on 1 Dec): starts with timetables as graphs and the Connection Scan Algorithm (lecture 6 ended after its slide 22), then RAPTOR, McRAPTOR, Trip-Based, ULTRA; speaker notes and live demos of Connection Scan and RAPTOR |
-| `lectures/09-energy-efficient-algorithms-deck.md` | lecture 9 (15 Dec 2026), with speaker notes and live demos (feed mill, YDS, power-down); draft, not yet linked in `index.md` |
-| `lectures/10-fair-clustering-deck.md` | lecture 10 (12 Jan 2027), with speaker notes and a live fair-clustering demo; draft, not yet linked in `index.md` |
-| `lectures/11-sharing-energy-fairly-deck.md` | lecture 11 (19 Jan 2027, proposal for "More fairness"), with speaker notes and a live water-filling demo; draft, not yet linked in `index.md` |
+| `lectures/08-energy-efficient-algorithms-deck.md` | lecture 8 (15 Dec 2026; numbered 9 in the drafts): scheduling basics, speed scaling with YDS, ski rental and power-down, when to compute (cheap slots, blocks, reservation price); speaker notes and live demos (YDS, power-down) |
+| `lectures/10-fair-clustering-deck.md` | lecture 10 (12 Jan 2027; becomes lecture 9 when revised), with speaker notes and a live fair-clustering demo; draft, not yet linked in `index.md` |
+| `lectures/11-sharing-energy-fairly-deck.md` | lecture 11 (19 Jan 2027, proposal for "More fairness"; becomes lecture 10 when revised), with speaker notes and a live water-filling demo; draft, not yet linked in `index.md` |
 | `notes/00-contents-page.md` | lecture notes: contents and status of the chapters |
 | `notes/01-introduction-page.md` | lecture notes, chapter 1 (web page; answers to the self-check questions are collapsible) |
 | `notes/01-introduction-notes.pdf` | chapter 1 as A4 PDF, answers expanded |
@@ -28,7 +28,7 @@ INF-MSc-603), TU Dortmund University, Prof. Dr. Kevin Buchin.
 | `static/aus-2627-course-image.png` | course image (Moodle) |
 | `static/routing-demo/` | interactive route planning demo of lectures 5 and 6 (`index.html`, `demo.js`, `routing.js`: Dijkstra, bidirectional, A\*, ALT, contraction hierarchies, fast vs quiet; lecture 6: `algo=mcdijkstra` all Pareto-optimal routes (multi-criteria Dijkstra) with the Pareto front as a chart, `algo=lambda` weighted sum with a slider); data `dortmund-graph.json.gz` and `dortmund-ch.json.gz` derived from OpenStreetMap (© OpenStreetMap contributors, ODbL), numbers in `stats.json` and `extra.json`; works only via a web server (`decker --server` or the published site) |
 | `static/transit-demo/` | public transit demo of lectures 6 and 7 (`transit.js`: Connection Scan and RAPTOR with traces; `demo.js`): `example.json` = the six trips of the slides, `example-full.json` = the same network with a regular timetable 7:00–10:00 (real stop names, simplified network, invented times); a GTFS feed can be converted with `tools/make_transit_demo.py` and loaded with `?data=…` |
-| `static/energy-demo/` | demos of lecture 9 (`energy.js`, `demo.js`): `mode=mill` the feed mill against PV surplus and prices (invented numbers, as on the slides), `mode=yds` YDS round by round with draggable jobs and the online AVR, `mode=power` power-down strategies on random idle periods |
+| `static/energy-demo/` | demos of lecture 8 (`energy.js`, `demo.js`): `mode=mill` the feed mill against PV surplus and prices (invented numbers; from the October draft, no longer on the slides), `mode=yds` YDS round by round with draggable jobs and the online AVR, `mode=power` power-down strategies on random idle periods |
 | `static/fairness-demo/` | demos of lectures 10 and 11 (`fair.js`, `demo.js`): `mode=cluster` k-center, Gonzalez, fairlets and the exact fair optimum in the constructed town (families can be dragged), `mode=share` water-filling, proportional and equal split for five wallboxes |
 | `tools/make_figures.py` | script that regenerates the general figures of lectures 1 and 2 |
 | `tools/make_stork_figures.py` | stork maps of lecture 2 (GPS data of Flack et al. 2016, Movebank, CC0) |
@@ -46,11 +46,12 @@ INF-MSc-603), TU Dortmund University, Prof. Dr. Kevin Buchin.
 | `tools/make_multicriteria_figures.py` | figures and numbers of lecture 6, part 1: Pareto sets, multi-criteria Dijkstra, contraction hierarchies for several criteria (no data needed) |
 | `tools/make_transit_figures.py` | figures and numbers of lectures 6 and 7: a small timetable around TU Dortmund (real stop names, invented times), graph models, Connection Scan, RAPTOR, Trip-Based routing |
 | `tools/make_raptor_scan_figure.py` | lecture 7: RAPTOR scans one route in a round, stop by stop (an abstract route with invented times; `raptor-scan-0..5.svg`) |
-| `tools/make_energy_figures.py` | figures and numbers of lecture 9: speed scaling with YDS, a farm's feed mill and its PV surplus (invented numbers), ski rental (no data needed) |
+| `tools/make_energy_figures.py` | figures and numbers of lecture 8: speed scaling with YDS, a farm's feed mill and its PV surplus (invented numbers; no longer used on the slides), ski rental (no data needed) |
+| `tools/make_scheduling_figures.py` | lecture 8: exchange argument, the four jobs and their densest interval, race to idle, cheapest slots step by step, Partition with two cheap valleys (small constructed examples, checked with assertions) |
 | `tools/make_fairness_figures.py` | figures and numbers of lecture 10: fair clustering in a constructed town (k-center, balance, fairlets, the price of fairness, individual fairness; no data needed) |
 | `tools/make_sharing_figures.py` | figures and numbers of lecture 11: sharing a congested connection (water-filling), two lines and three households (max-min vs proportional fairness), round robin (no data needed) |
 | `tools/make_transit_demo.py` | lectures 6–7: data of the transit demo (`example` writes `example.json` and `example-full.json`; `gtfs FEED.zip OUT.json.gz --date … --box …` converts a GTFS feed: stops in a box merged into stations, the trips of one day, footpaths up to 250 m) |
-| `tools/demo_shots.mjs` | lectures 6, 7, 9–11 (Node, Playwright): images of the live demos for the PDF (`lectures/figures/dortmund-lambda.png`, `dortmund-martins.png`, `transit-*.png`, `energy-*.png`, `fair-live.png`, `share-live.png`) |
+| `tools/demo_shots.mjs` | lectures 6–8, 10 and 11 (Node, Playwright): images of the live demos for the PDF (`lectures/figures/dortmund-lambda.png`, `dortmund-martins.png`, `transit-*.png`, `energy-*.png`, `fair-live.png`, `share-live.png`) |
 | `tools/notes_pdf.py` | prints a chapter of the lecture notes to an A4 PDF with all answers expanded |
 | `*-preview.pdf` | local PDF exports for a quick look (no speaker notes); excluded by `.gitignore` |
 
@@ -86,9 +87,10 @@ LATO_DIR=/path/to/lato/fonts python3 tools/make_multicriteria_figures.py lecture
 LATO_DIR=/path/to/lato/fonts python3 tools/make_transit_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_raptor_scan_figure.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_energy_figures.py lectures/figures
+LATO_DIR=/path/to/lato/fonts python3 tools/make_scheduling_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_fairness_figures.py lectures/figures
 LATO_DIR=/path/to/lato/fonts python3 tools/make_sharing_figures.py lectures/figures
-# live demos of lectures 6, 7, 9-11 (data of the transit demo, then the images for the PDF):
+# live demos of lectures 6-8, 10, 11 (data of the transit demo, then the images for the PDF):
 python3 tools/make_transit_demo.py example static/transit-demo
 decker html && node tools/demo_shots.mjs public lectures/figures
 ```

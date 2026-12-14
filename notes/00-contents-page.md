@@ -14,8 +14,8 @@ These notes accompany the lectures of the course *Algorithms and Sustainability*
 | [1 Introduction](01-introduction-page.html) | 1 | available |
 | [2 Computational Movement Analysis](02-movement-analysis-page.html) | 2–4 | available |
 | [3 Route Planning for Sustainable Mobility](03-route-planning-page.html) | 5–7 | lectures 5 and 6 available |
-| 4 Energy-Efficient Algorithms | 9–10 | in preparation |
-| 5 Algorithmic Fairness | 11–12 | in preparation |
-| 6 Further topics | 13 | open |
+| 4 Energy-Efficient Algorithms | 8 | in preparation |
+| 5 Algorithmic Fairness | 9–10 | in preparation |
+| 6 Further topics | 11 | open |
 
 The notes are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Corrections and suggestions are welcome.

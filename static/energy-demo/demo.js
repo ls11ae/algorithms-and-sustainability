@@ -1,4 +1,4 @@
-/* Interactive demos for lecture 9 (energy-efficient algorithms), Algorithms and Sustainability. CC BY 4.0.
+/* Interactive demos for lecture 8 (energy-efficient algorithms), Algorithms and Sustainability. CC BY 4.0.
    URL parameters: mode=mill|yds|power  ui=full|compact  modes=0 (hide the mode buttons)
    mill: start=<hour>  state=final (show the cheapest window and all costs)
    yds: k=<rounds shown> (default: all)  avr=1 (show the online AVR profile)  alpha=2|3

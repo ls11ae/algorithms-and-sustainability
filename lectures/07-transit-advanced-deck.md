@@ -1,6 +1,6 @@
 ---
 title: Algorithms and Sustainability
-subtitle: "Lecture 7: Public transit: connections, rounds, and the bike"
+subtitle: "Lecture 7: Public transit"
 date: Tuesday, 8 December 2026
 ---
 

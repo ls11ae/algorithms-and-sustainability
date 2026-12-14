@@ -1,0 +1,182 @@
+[
+    {
+        "slideId": "title-slide",
+        "timeIn": "0",
+        "timeOut": "182.501"
+    },
+    {
+        "slideId": "plan-for-today",
+        "timeIn": "182.501",
+        "timeOut": "189.473"
+    },
+    {
+        "slideId": "recap-contraction-hierarchies",
+        "timeIn": "189.473",
+        "timeOut": "269.324"
+    },
+    {
+        "slideId": "block-2-route-planning",
+        "timeIn": "269.324",
+        "timeOut": "273.414"
+    },
+    {
+        "slideId": "which-cycling-route",
+        "timeIn": "273.414",
+        "timeOut": "348.989"
+    },
+    {
+        "slideId": "three-ways-to-combine-criteria",
+        "timeIn": "348.989",
+        "timeOut": "588.289"
+    },
+    {
+        "slideId": "quiz-which-routes-are-pareto-optimal",
+        "timeIn": "588.289",
+        "timeOut": "824.563"
+    },
+    {
+        "slideId": "weighted-sums-miss-some-pareto-routes",
+        "timeIn": "824.563",
+        "timeOut": "841.978"
+    },
+    {
+        "slideId": "quiz-which-routes-are-pareto-optimal",
+        "timeIn": "841.978",
+        "timeOut": "990.006"
+    },
+    {
+        "slideId": "weighted-sums-miss-some-pareto-routes",
+        "timeIn": "990.006",
+        "timeOut": "1004.261"
+    },
+    {
+        "slideId": "weighted-sums-in-dortmund",
+        "timeIn": "1004.261",
+        "timeOut": "1126.627"
+    },
+    {
+        "slideId": "weighted-sums-miss-some-pareto-routes",
+        "timeIn": "1126.627",
+        "timeOut": "1132.167"
+    },
+    {
+        "slideId": "weighted-sums-in-dortmund",
+        "timeIn": "1132.167",
+        "timeOut": "1197.877"
+    },
+    {
+        "slideId": "multi-criteria-dijkstra-mc-dijkstra",
+        "timeIn": "1197.877",
+        "timeOut": "1230.288"
+    },
+    {
+        "slideId": "mc-dijkstra-step-by-step",
+        "timeIn": "1230.288",
+        "timeOut": "1386.01"
+    },
+    {
+        "slideId": "multi-criteria-dijkstra-mc-dijkstra",
+        "timeIn": "1386.01",
+        "timeOut": "1649.588"
+    },
+    {
+        "slideId": "mc-dijkstra-step-by-step",
+        "timeIn": "1649.588",
+        "timeOut": "2328.434"
+    },
+    {
+        "slideId": "why-it-is-correct-and-when-to-stop",
+        "timeIn": "2328.434",
+        "timeOut": "2384.178"
+    },
+    {
+        "slideId": "mc-dijkstra-in-dortmund",
+        "timeIn": "2384.178",
+        "timeOut": "2864.444"
+    },
+    {
+        "slideId": "how-many-pareto-optimal-routes",
+        "timeIn": "2864.444",
+        "timeOut": "2955.818"
+    },
+    {
+        "slideId": "mc-dijkstra-in-dortmund",
+        "timeIn": "2955.818",
+        "timeOut": "2979.184"
+    },
+    {
+        "slideId": "how-many-pareto-optimal-routes",
+        "timeIn": "2979.184",
+        "timeOut": "3001.923"
+    },
+    {
+        "slideId": "contraction-hierarchies-for-several-criteria",
+        "timeIn": "3001.923",
+        "timeOut": "3137.219"
+    },
+    {
+        "slideId": "the-witness-search",
+        "timeIn": "3137.219",
+        "timeOut": "3342.645"
+    },
+    {
+        "slideId": "contraction-hierarchies-for-several-criteria",
+        "timeIn": "3342.645",
+        "timeOut": "3409.361"
+    },
+    {
+        "slideId": "the-witness-search",
+        "timeIn": "3409.361",
+        "timeOut": "3420.387"
+    },
+    {
+        "slideId": "contraction-hierarchies-for-several-criteria",
+        "timeIn": "3420.387",
+        "timeOut": "3529.713"
+    },
+    {
+        "slideId": "the-witness-search",
+        "timeIn": "3529.713",
+        "timeOut": "3534.892"
+    },
+    {
+        "slideId": "contraction-hierarchies-for-several-criteria",
+        "timeIn": "3534.892",
+        "timeOut": "3804.758"
+    },
+    {
+        "slideId": "the-witness-search",
+        "timeIn": "3804.758",
+        "timeOut": "3995.966"
+    },
+    {
+        "slideId": "ch-for-all-lambda-does-it-pay-off",
+        "timeIn": "3995.966",
+        "timeOut": "4147.595"
+    },
+    {
+        "slideId": "personalized-or-customizable",
+        "timeIn": "4147.595",
+        "timeOut": "4502.92"
+    },
+    {
+        "slideId": "public-transit",
+        "timeIn": "4502.92",
+        "timeOut": "4528.217"
+    },
+    {
+        "slideId": "timetables",
+        "timeIn": "4528.217",
+        "timeOut": "4781.244"
+    },
+    {
+        "slideId": "timetables-as-data-gtfs",
+        "timeIn": "4781.244",
+        "timeOut": "4825.599"
+    },
+    {
+        "slideId": "which-journey",
+        "timeIn": "4825.599",
+        "timeOut": "5059.522"
+    }
+]
