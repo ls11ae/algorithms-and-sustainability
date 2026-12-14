@@ -323,7 +323,7 @@ About 1 minute; only if the project assignment is still open. Directions, not fi
 - **Tuesday, 15 December:** block 3, energy-efficient algorithms
 
 ::: notes
-Teaser for block 3: a farm with solar panels and a feed mill: when should the mill run?
+Teaser for block 3: data centres use about 1.5 % of the world's electricity. How fast should a processor run, when should it sleep, and when should it compute?
 :::
 
 # Additional material {.section}

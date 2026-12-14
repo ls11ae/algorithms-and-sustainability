@@ -4,12 +4,12 @@ subtitle: "Algorithms and Sustainability · Lecture Notes · Winter 2026/27"
 author: Kevin Buchin
 affiliation: TU Dortmund University
 copyright: "CC BY 4.0 ·"
-date: "version of 17 November 2026"
+date: "version of 14 December 2026"
 ---
 
-Route planners decide which options people see: the fastest way by car, a quiet route for a cautious cyclist, a step-free route for a wheelchair user, a connection by bike and train. This chapter develops the algorithms behind them. It accompanies the route planning block of the course and grows with it: this version covers Lecture 5 (10 November) on shortest paths in road networks and Lecture 6 (24 November) on several criteria and on timetables, with running examples in Dortmund. Lecture 7 on public transport will follow.
+Route planners decide which options people see: the fastest way by car, a quiet route for a cautious cyclist, a step-free route for a wheelchair user, a connection by bike and train. This chapter develops the algorithms behind them. It accompanies the route planning block of the course: Lecture 5 (10 November) on shortest paths in road networks, Lecture 6 (24 November) on several criteria and on timetables, and Lecture 7 (8 December) on public transport, with running examples in Dortmund.
 
-After working through Sections 3.1 to 3.9, you should be able to
+After working through Sections 3.1 to 3.11, you should be able to
 
 - explain why route planning matters for sustainable mobility and inclusion, and why the fastest route is often not the one people want;
 - model a street network as a weighted graph and choose an edge weight for a given question;
@@ -21,7 +21,9 @@ After working through Sections 3.1 to 3.9, you should be able to
 - decide which routes are Pareto-optimal and which of them a weighted sum finds;
 - run multi-criteria Dijkstra, prove it correct, and explain why the Pareto front can be exponentially large;
 - explain how contraction hierarchies handle all weighted sums of two criteria at once;
-- model timetables as graphs, run the Connection Scan Algorithm, and prove it correct.
+- model timetables as graphs, run the Connection Scan Algorithm, and prove it correct;
+- run RAPTOR round by round, prove it correct, and read off the earliest arrival for every number of trips;
+- explain how McRAPTOR, Trip-Based routing, and ULTRA extend RAPTOR to more criteria, faster queries, and journeys by bike and train.
 
 # 3.1 Route planning and sustainable mobility
 
@@ -128,7 +130,7 @@ For road networks, $m = O(n)$, so both bounds are $O(n \log n)$; the Fibonacci h
 
 Can we do better than $O(m + n \log n)$? Dijkstra's algorithm settles the nodes in the order of their distances, so it sorts them, and sorting $n$ numbers needs $\Omega(n \log n)$ comparisons. In this sense, $O(m + n \log n)$ is optimal for Dijkstra's algorithm. Haeupler, Hladík, Rozhoň, Tarjan, and Tětek (2024) show even more: with a suitable heap, Dijkstra's algorithm is *universally optimal* for ordering the nodes by distance; for every graph, its running time in the worst case over all edge weights is optimal up to a constant factor. Algorithms that do not sort can be faster: for directed graphs with non-negative real weights, Duan, Mao, Mao, Shu, and Yin (2025) compute all distances from $s$ in $O(m \log^{2/3} n)$ time, which beats $O(m + n \log n)$ on sparse graphs.
 
-**In Dortmund.** From TU Dortmund to the Phoenix-See (27.4 minutes and 7.6 km by bike), Dijkstra's algorithm settles 62,880 of the 112,743 nodes, in about 15 ms in JavaScript (Figure 3.4). For a single city, this is fast enough. Faster methods are needed for continents (on the road network of Western Europe, a query takes 1.56 s [Dibbelt et al. 2014]), for route planning services with many queries per second, and for the harder problems of the following lectures, which run many such searches.
+**In Dortmund.** From TU Dortmund to the Phoenix-See (27.4 minutes and 7.6 km by bike), Dijkstra's algorithm settles 62,880 of the 112,743 nodes, in about 15 ms in JavaScript (Figure 3.4). For a single city, this is fast enough. Faster methods are needed for continents (on the road network of Western Europe, a query takes 1.56 s [Dibbelt et al. 2014a]), for route planning services with many queries per second, and for the harder problems of the following lectures, which run many such searches.
 
 ![Figure 3.4: Dijkstra's algorithm from TU Dortmund to the Phoenix-See: the searched streets (blue) form a disk around the start. Map data © OpenStreetMap contributors, ODbL.](../lectures/figures/dortmund-dijkstra.png){width="60%"}
 
@@ -279,7 +281,7 @@ In Dortmund, the query from TU Dortmund to the Phoenix-See settles 239 nodes, ag
 
 : Table 3.2: Settled nodes in Dortmund. All methods give the same distances; the demo was checked against Dijkstra's algorithm on 300 random pairs.
 
-Settled nodes measure the work independently of the computer. On the road network of Western Europe, a query takes 1.56 s with Dijkstra's algorithm and 0.41 ms with a customizable contraction hierarchy [Dibbelt et al. 2014]. The survey of Bast et al. (2016) describes many more techniques, among them:
+Settled nodes measure the work independently of the computer. On the road network of Western Europe, a query takes 1.56 s with Dijkstra's algorithm and 0.41 ms with a customizable contraction hierarchy [Dibbelt et al. 2014a]. The survey of Bast et al. (2016) describes many more techniques, among them:
 
 - *Arc flags* partition the map into regions; every edge stores for which target regions it lies on a shortest path.
 - *Transit node routing* [Bast et al. 2007] uses that long routes leave the neighbourhood of the start through a few *access nodes*; distances between all such transit nodes, and from every node to its access nodes, are precomputed.
@@ -287,7 +289,7 @@ Settled nodes measure the work independently of the computer. On the road networ
 
 # 3.7 Personal profiles
 
-Inclusive route planning needs a weight per group or even per person: for a wheelchair user, a parent with a pram, a cautious cyclist, an e-bike. Weights also change with building sites and traffic. A contraction hierarchy is built for one weight, since its shortcuts and witnesses depend on it; the hierarchy of the Dortmund demo is built for travel time and cannot answer queries for the quiet weight. *Customizable contraction hierarchies* [Dibbelt et al. 2014, 2016] split the preprocessing into three phases:
+Inclusive route planning needs a weight per group or even per person: for a wheelchair user, a parent with a pram, a cautious cyclist, an e-bike. Weights also change with building sites and traffic. A contraction hierarchy is built for one weight, since its shortcuts and witnesses depend on it; the hierarchy of the Dortmund demo is built for travel time and cannot answer queries for the quiet weight. *Customizable contraction hierarchies* [Dibbelt et al. 2014a, 2016] split the preprocessing into three phases:
 
 1. **Metric-independent preprocessing**, once: an order computed from the graph alone, by nested dissection, so that small separators of the road network are contracted last; then all shortcuts for this order, without witness searches, since a witness for one weight need not be one for another.
 2. **Customization**, for every new weight: the lengths of all shortcuts, in 0.74 seconds for Western Europe on 16 threads.
@@ -397,6 +399,8 @@ In every round, $\lambda$ is the middle of the interval and $p$ is at least as g
 
 **Other techniques.** Goal direction carries over: NAMOA\* uses one potential per criterion [Mandow and Pérez de la Cruz 2010], and BOA\* tests dominance in constant time for two criteria [Hernández et al. 2023]. Arc flags carry over if a flag marks the edges on some Pareto-optimal route into a region [Delling and Wagner 2009], which works when the Pareto fronts are small. Techniques that store one distance per pair of nodes, such as transit node routing, suffer most: with several criteria, a distance becomes a set.
 
+**Personalized or customizable?** The hierarchy of Funke and Storandt fixes the criteria and lets every user choose $\lambda$ at query time. Nothing is computed per user, but a new criterion, or a segment that is blocked for one group of users, needs a new preprocessing. A customizable contraction hierarchy (Section 3.7) fixes only the graph: a new metric, with new criteria, blocked steps (weight $\infty$), or traffic, needs a customization of less than a second, and queries take 0.41 ms on Western Europe, against 0.4 to 2 ms for the hierarchy of Funke and Storandt on its graphs [Dibbelt et al. 2016; Funke and Storandt 2013]. The numbers come from different graphs and hardware and only show orders of magnitude.
+
 # 3.9 Public transport
 
 Public transport is the backbone of SDG target 11.2, access to safe, affordable, accessible, and sustainable transport systems for all. Why not run Dijkstra's algorithm on the network of lines? Because the cost of an edge depends on when one gets there: one waits for the next train.
@@ -447,9 +451,102 @@ To output the journey, store for every trip the connection where it was entered,
 *Proof.* By induction over the scan, every value $d[v]$ that CSA sets is the arrival time of a journey, so $d[t]$ is never too small. Conversely, let $c_1, \ldots, c_k$ be a journey with the earliest arrival time at $t$. Its connections depart in increasing order: $\text{dep}(c_{i+1}) \geq \text{arr}(c_i) > \text{dep}(c_i)$. We show by induction that every $c_i$ that is scanned is usable. The connection $c_1$ departs from $s$ at or after $\tau = d[s]$. If $c_{i+1}$ is the next connection of the trip of $c_i$, this trip was marked when $c_i$ was scanned. Otherwise the journey changes at $v = \text{to}(c_i)$, and $d[v] + \text{ch}(v) \leq \text{arr}(c_i) + \text{ch}(v) \leq \text{dep}(c_{i+1})$. If the scan reaches $c_k$, then $d[t] \leq \text{arr}(c_k)$ afterwards. If it stops before, at a connection $c$ with $\text{dep}(c) \geq d[t]$, then $d[t] \leq \text{dep}(c) \leq \text{dep}(c_k) < \text{arr}(c_k)$ already. In both cases, $d[t] \leq \text{arr}(c_k)$. [∎]{.qed}
 :::
 
-The order of departure is a topological order of the time-expanded graph: every connection that can come before $c$ in a journey departs earlier and is scanned before $c$. So CSA is a dynamic program over an acyclic graph, like the segmentation algorithms of Lecture 4, and needs no priority queue. A query is one pass over an array, which suits the cache. On the timetable of London with 4.85 million connections, a query takes 41 ms, and 2.7 ms when it starts the scan at $\tau$ by binary search and uses the stopping criterion; on the timetable of Germany with 46 million connections, 329 ms and 68 ms [Dibbelt et al. 2018]. Scanning the connections in decreasing order of departure, with a list of Pareto-optimal pairs of departure and arrival time per stop, answers profile queries in one pass. Lecture 7 (8 December) treats journeys with few changes (RAPTOR [Delling et al. 2015]), several criteria, and bikes on the first and last mile.
+The order of departure is a topological order of the time-expanded graph: every connection that can come before $c$ in a journey departs earlier and is scanned before $c$. So CSA is a dynamic program over an acyclic graph, like the segmentation algorithms of Lecture 4, and needs no priority queue. A query is one pass over an array, which suits the cache. On the timetable of London with 4.85 million connections, a query takes 41 ms, and 2.7 ms when it starts the scan at $\tau$ by binary search and uses the stopping criterion; on the timetable of Germany with 46 million connections, 329 ms and 68 ms [Dibbelt et al. 2018]. The start and stop criteria restrict the scan to the connections that depart between $\tau$ and the arrival at $t$. Journeys across Germany often take hours, so this part of the timetable is much larger than for journeys in London, and the criteria save a factor of about 5 instead of 15. Scanning the connections in decreasing order of departure, with a list of Pareto-optimal pairs of departure and arrival time per stop, answers profile queries in one pass. The next two sections treat journeys with few changes, more criteria, faster queries, and bikes on the first and the last mile.
 
-# 3.10 Check your understanding
+# 3.10 Journeys with few changes: RAPTOR
+
+A journey planner rarely shows a single journey. In Example 3.12, the journey that arrives at 8:39 needs three trips, the one that arrives at 9:01 only two. With luggage, a bike, or a wheelchair, every change counts, and a tight change can fail. So planners compute the Pareto set of arrival time and number of trips, often for several departure times and with further criteria such as the walking time. Table 3.3 shows which algorithms the open-source planners use.
+
+| planner | algorithm | where |
+|---|---|---|
+| OpenTripPlanner 2 | multi-criteria range RAPTOR | open source; many regions |
+| R5 (r5r) | RAPTOR, McRAPTOR | open source; accessibility studies |
+| MOTIS (Transitous) | RAPTOR, Trip-Based | open source; community-run, across borders |
+| HAFAS (Deutsche Bahn), EFA (VRR) | not published | proprietary |
+
+: Table 3.3: Journey planners and their algorithms [OpenTripPlanner 2026; Pereira et al. 2021; MOTIS project 2026]. Transitous runs MOTIS on openly available timetables; for HAFAS and EFA, no description of the algorithms is public.
+
+## Rounds
+
+RAPTOR, the *Round-bAsed Public Transit Optimized Router* [Delling et al. 2015], computes these journeys in rounds. Round $k$ computes, for every stop $p$, the earliest arrival $\tau_k(p)$ with at most $k$ trips. Round 0 sets $\tau_0(s) = \tau$ and $\tau_0(p) = \infty$ for all other stops, and *marks* $s$. Every round starts with the labels of the previous round and tries to improve them with one more trip. It works on routes, the groups of trips with the same sequence of stops, and we assume that the trips of a route do not overtake each other: a trip that departs earlier from one stop arrives earlier at all later stops.
+
+Round $k$ scans every route that serves a stop marked in round $k - 1$, once, from its first marked stop on; the marks of round $k - 1$ are then removed. The scan keeps a *current trip*, empty at the start, and does two things at every stop $p_i$ of the route, in this order:
+
+1. **Get off.** If the current trip arrives at $p_i$ before $\tau_k(p_i)$, set $\tau_k(p_i)$ to this arrival time and mark $p_i$.
+2. **Get on.** Let $T$ be the earliest trip of the route that departs from $p_i$ at or after $\tau_{k-1}(p_i) + \text{ch}(p_i)$; no change time is needed at $s$. If there is no current trip, or $T$ departs from $p_i$ before it, $T$ becomes the current trip.
+
+After all routes, the footpaths from the marked stops are relaxed. RAPTOR stops after the first round that marks no stop. Getting on uses $\tau_{k-1}$, so that the new journey has at most $k$ trips. Getting off compares with $\tau_k(p_i)$, the best label so far, which may come from an earlier round or from another route of this round. With *target pruning*, the scan also gets off only if it arrives before $\tau_k(t)$: a later arrival cannot lead to an earlier one at $t$.
+
+::: example
+**Example 3.14.** Figure 3.20 shows round $k$ on a route with the stops A to F and three trips, T1, T2, and T3, half an hour apart; changing takes 2 minutes at every stop. In round $k - 1$, the stops B, D, and E were improved, to 8:10, 7:48, and 7:23, and C has the label 8:38. The scan starts at B, the first marked stop: at 8:10 + 2 minutes, it catches T3, which departs at 8:14. At C, T3 arrives at 8:20, earlier than 8:38: a new label, and C is marked. At D, T3 arrives at 8:24, later than the label 7:48, but 7:48 + 2 minutes catches the earlier trip T2 at 7:54, and the scan switches to T2. At E, it switches to T1 at 7:31 in the same way, and at F, T1 arrives at 7:35, a new label. The current trip only ever switches to earlier trips.
+:::
+
+![Figure 3.20: Example 3.14 after the last stop: round k gets on T3 at B, improves C, switches to T2 at D and to T1 at E, and improves F; marked stops are black. The route and its times are invented.](../lectures/figures/raptor-scan-5.svg){width="85%"}
+
+::: example
+**Example 3.15.** We run RAPTOR from Campus Süd at 7:50 in Example 3.12 (Figure 3.21). The routes are the H-Bahn, the S1 westwards (Dortmund Hbf, Dortmund Universität, Bochum Hbf, Essen Hbf), the S1 eastwards (Bochum Hbf, Dortmund Universität, Dortmund Hbf), and the RE (Dortmund Hbf, Bochum Hbf, Essen Hbf). Round 1 scans the H-Bahn and reaches Dortmund Universität at 8:00. Round 2 scans both directions of the S1 from there. Westwards, the S1 at 8:01 departs before 8:00 + 2 minutes, so the scan gets on the S1 at 8:21 and reaches Bochum Hbf at 8:40 and Essen Hbf at 9:01. Eastwards, the S1 at 8:04 reaches Dortmund Hbf at 8:12. Round 3 scans the routes through Dortmund Hbf, Bochum Hbf, and Essen Hbf. The RE at 8:09 departs before 8:12 + 5 minutes; the RE at 8:17 reaches Bochum Hbf at 8:27 and Essen Hbf at 8:39. Both directions of the S1 catch the same trips at Dortmund Universität as in round 2 and improve nothing. Round 4 improves nothing, so RAPTOR stops. Essen Hbf has the label 9:01 after round 2 and 8:39 after round 3: the two journeys of Example 3.12, the Pareto set of arrival time and number of trips.
+:::
+
+![Figure 3.21: Example 3.15: the labels after each round; in round 3, the RE from Dortmund Hbf improves Bochum Hbf and Essen Hbf. Stop names real, network simplified, times invented.](../lectures/figures/raptor-round-3.svg){width="85%"}
+
+## Correctness and running time
+
+::: theorem
+**Theorem 3.10.** Let all change times be non-negative, let every connection take positive time, and let the trips of a route not overtake each other. Then, after round $k$ of RAPTOR without footpaths and without target pruning, $\tau_k(p)$ is the earliest arrival at $p$ over all journeys with at most $k$ trips, for every stop $p$.
+
+*Proof.* By induction over $k$; for $k = 0$, the claim holds. Every label set in round $k$ is the arrival of a journey with at most $k$ trips: a journey with at most $k - 1$ trips to the stop where the current trip was entered, a change, and this trip. Conversely, let $J$ be a journey with at most $k$ trips that arrives at $p$ at time $a$. If $J$ has fewer than $k$ trips, then $\tau_k(p) \leq \tau_{k-1}(p) \leq a$ by induction. Otherwise, let its last trip $T$ belong to the route $r$ and be entered at the stop $q$. The part of $J$ before $T$ has at most $k - 1$ trips, so $\tau_{k-1}(q) + \text{ch}(q) \leq \text{dep}(T, q)$ by induction. If $q$ was not improved in round $k - 1$, then $\tau_{k-1}(q) = \tau_{k-2}(q)$, and a journey with at most $k - 2$ trips to $q$, followed by the earliest trip of $r$ that it catches at $q$, reaches $p$ by time $a$; so $\tau_k(p) \leq \tau_{k-1}(p) \leq a$ by induction. If $q$ was improved, it was marked, and round $k$ scans $r$ from its first marked stop, which is $q$ or comes before $q$. At $q$, the current trip becomes the earliest trip catchable there, unless the current trip departs even earlier; later, the scan only switches to earlier trips. Since trips do not overtake each other, the current trip arrives at $p$ by time $a$, and getting off at $p$ ensures $\tau_k(p) \leq a$. [∎]{.qed}
+:::
+
+The proof also shows why the scan of a route may start at its first marked stop: from the stops before it, round $k$ could only catch the trips that round $k - 1$ caught already. It must not start later, for instance at the stop where the route was entered in round $k - 1$. In Example 3.14, B was improved in round $k - 1$, perhaps by another route, and a scan from D would miss T3 at B and the new label at C. With footpaths, the same argument works if the footpaths are transitively closed; a stop reached on foot is then marked as well.
+
+**Running time.** A round scans every route at most once and every stop of it once; the earliest catchable trip is found by binary search over the trips of the route, or by stepping back from the current trip. So a round takes about linear time in the total length of the routes, plus the footpaths. RAPTOR needs neither a priority queue nor preprocessing, works on a few long arrays, which suits the cache, and is easy to parallelize over routes. The number of rounds is small, since journeys with more than about five trips are rarely useful. On London, RAPTOR computes the Pareto set of arrival time and number of trips an order of magnitude faster than earlier graph-based methods, fast enough for interactive use [Delling et al. 2015]. And it gives this Pareto set for free: after round $k$, the label of $t$ is the earliest arrival with at most $k$ trips, and every round that improves it adds a Pareto-optimal journey.
+
+## Profiles and more criteria
+
+**Profiles.** rRAPTOR (range RAPTOR) computes the best journeys for every departure in an interval, say from 7:00 to 9:00. It runs RAPTOR once for every departure time at $s$, the latest first, and does not reset the labels between the runs: someone who is at $s$ earlier can always wait for a later departure, so the labels of the later runs are valid for the earlier ones and prune them [Delling et al. 2015]. This is the "range" in the multi-criteria range RAPTOR of OpenTripPlanner.
+
+**More criteria.** McRAPTOR keeps, for every stop and round, a *bag* of Pareto-optimal labels instead of one arrival time, with criteria such as the walking time, the fare, or CO₂ emissions in addition to arrival time and number of trips. A route scan keeps a bag of active trips with their labels and merges it into the bags of the stops with dominance tests, like MC-Dijkstra in Section 3.8. The Pareto sets grow quickly with the number of criteria, and many journeys in them are of no use to anyone, for instance one that arrives an hour later to save a minute of walking. Planners therefore compute *restricted* Pareto sets, which keep only journeys that are not much worse than the best journey in any criterion, and this can be done much faster [Delling et al. 2019]. OpenTripPlanner 2 filters its journeys in a similar way, by slack in the arrival time and in the number of transfers.
+
+# 3.11 Faster, and by bike and train
+
+## Trip-Based routing
+
+Trip-Based routing [Witt 2015] precomputes what RAPTOR works out in every query: which trips one can change to. For every stop of every trip, the preprocessing stores *transfers* to the earliest catchable trip of every route that serves this stop, or a stop within walking distance, and then deletes transfers that are never needed. Among them are *U-turns*, transfers to a trip whose next stop is the stop the current trip came from, if changing at that stop was possible; and transfers after which no stop is reached earlier than without them. A query is a breadth-first search over trips: level $k$ contains the trips that can be reached with $k$ trips. The queue holds trip segments, a trip with the first stop at which it is reached. The query remembers, for every trip, the first stop at which it has been reached, and adds a segment only if it starts before that stop; later trips of the same route then count as reached from this stop as well, since they cannot arrive earlier. The arrival times at the target, level by level, give the same Pareto set as RAPTOR.
+
+::: example
+**Example 3.16.** In Example 3.12 (Figure 3.22), the H-Bahn is the only trip of level 1. At Dortmund Universität, it has transfers to the S1 at 8:04 eastwards and the S1 at 8:21 westwards, but not to the S1 at 8:01, which departs before 8:00 + 2 minutes. These two trips form level 2, and the S1 at 8:21 reaches Essen Hbf at 9:01. At Dortmund Hbf, the S1 at 8:04 has a transfer to the RE at 8:17, but not to the RE at 8:09: level 3, which reaches Essen Hbf at 8:39. The Pareto set is the same as in Example 3.15.
+:::
+
+![Figure 3.22: Example 3.16: the trips reached with one, two, and three trips, with their transfers; the S1 at 8:01 and the RE at 8:09 depart too early. Stop names real, network simplified, times invented.](../lectures/figures/tb-transfers.svg){width="80%"}
+
+## Even faster, and a warning
+
+With arc flags, which mark the transfers that lie on some optimal journey into a region of the network, Trip-Based routing answers queries on country-wide networks in less than a millisecond, with much less memory than comparable methods (FLASH-TB [Großmann et al. 2026]). T-REX answers queries for all of Europe, with local and long-distance transport, in less than 10 ms after two minutes of preprocessing; it is about 20 times faster than Trip-Based routing and 80 times faster than algorithms without preprocessing, and it takes real-time updates into account within seconds [Sauer et al. 2026]. *Transfer patterns* [Bast et al. 2010] go further in the preprocessing: they store, for pairs of stations, the sequences of transfer stations of all optimal journeys, and a query searches the small graph of these patterns.
+
+Fast algorithms are complicated, and complicated algorithms have errors. In 2023, Großmann et al. reported an error in the transfer precomputation that two faster variants of Trip-Based routing relied on: TB-CST answered more than 20 % of the queries incorrectly on some networks, and Arc-Flag TB between 1 and 6 % [Großmann et al. 2023]. FLASH-TB reconciles the pruning rules and answers correctly. A simple algorithm that is obviously correct, such as CSA, remains useful as a reference: comparing the answers of a fast algorithm with it on many random queries reveals such errors.
+
+## Bike and train: ULTRA
+
+Most journeys start and end away from stops, and walking or cycling to a stop, or between stops, is part of the journey. In 10 minutes, a pedestrian covers about 800 m and a cyclist about 3 km, which covers about 14 times the area and many more stops. Bike and train together can replace car trips that neither could replace alone. But modelling every walking or cycling path between two stops as a footpath gives quadratically many footpaths, almost all of them useless; RAPTOR and CSA need the footpaths to be transitively closed, and with unlimited walking or cycling, the closure contains all pairs of stops.
+
+ULTRA, for *UnLimited TRAnsfers* [Baum et al. 2019], precomputes which walking or cycling transfers are part of some optimal journey and stores only these as shortcuts. The preprocessing runs small searches in the combined network of timetable and streets; although every transfer is allowed, few of them are needed. A query runs RAPTOR, CSA, or Trip-Based routing with these shortcuts, plus a search in the street network around $s$ and $t$ for the first and the last mile. McULTRA adds the walking or cycling time as a third criterion [Potthoff and Sauer 2022], and an extension handles bike sharing [Sauer et al. 2020].
+
+**Delays.** Real timetables change: trains are late or cancelled, and a missed change can cost an hour. Robust planners minimize the *expected* arrival time and offer fallback journeys [Dibbelt et al. 2014b], and a delay-robust variant of ULTRA keeps its shortcuts valid under delays [Bez and Sauer 2024].
+
+| algorithm | idea | preprocessing | criteria |
+|---|---|---|---|
+| time-dependent Dijkstra | graph with time-dependent edges | none | arrival |
+| CSA | scan connections by departure | sorting | arrival (profiles) |
+| RAPTOR | rounds over routes | none | arrival, trips (McRAPTOR: more) |
+| Trip-Based | breadth-first search over trips | transfers | arrival, trips |
+| transfer patterns | precomputed sequences of transfer stations | heavy | Pareto set |
+| ULTRA | shortcuts for walking and cycling | moderate | arrival, trips (McULTRA: and walking or cycling time) |
+
+: Table 3.4: Algorithms for public transport.
+
+**Route planning in one paragraph.** On roads, Dijkstra's algorithm is the simple exact method, and goal direction and contraction hierarchies exploit the structure of road networks to answer queries on continents in milliseconds. With several criteria, Pareto sets replace distances, and MC-Dijkstra and contraction hierarchies for weighted sums carry the ideas over. In timetables, time matters: CSA and RAPTOR are simple, exact, and fast without preprocessing, and Trip-Based routing, transfer patterns, and ULTRA add preprocessing. The same pattern appears everywhere: a simple exact algorithm first, then preprocessing that exploits structure. A planner for wheelchair users in Dortmund would need several of these pieces: accessibility criteria for streets and stations, timetables with step-free changes, and several criteria, such as the arrival time against the walking distance or the number of lifts.
+
+# 3.12 Check your understanding
 
 1. Give a directed graph with a negative edge for which Dijkstra's algorithm computes a wrong distance. Which step of the proof of Theorem 3.1 fails?
 
@@ -563,17 +660,71 @@ The order of departure is a topological order of the time-expanded graph: every 
     9:01. Dortmund Universität is now reached at 8:10, too late for the S1 at 8:04 to Dortmund Hbf, so the RE at 8:17 cannot be reached. The S1 from Dortmund Universität at 8:21 is usable, since $8{:}10 + 2 \leq 8{:}21$, and arrives in Essen at 9:01, with one change.
     </details>
 
+17. Why does RAPTOR give the earliest arrival for every number of trips for free, while Dijkstra's algorithm on the time-dependent graph does not?
+
+    <details>
+    <summary>Answer</summary>
+    Round $k$ computes exactly the earliest arrivals with at most $k$ trips (Theorem 3.10), so after every round the label of $t$ belongs to the best journey with this budget, and every round that improves it adds a Pareto-optimal journey. Dijkstra's algorithm on the time-dependent graph keeps one label per stop, the earliest arrival, whatever the number of trips. For the Pareto set, it would need labels with two criteria, as in MC-Dijkstra.
+    </details>
+
+18. In round $k$, why does getting on use $\tau_{k-1}(p)$, but getting off compare with $\tau_k(p)$?
+
+    <details>
+    <summary>Answer</summary>
+    Getting on must respect the budget: the journey to $p$ may use at most $k - 1$ trips, so that it has at most $k$ trips together with the new one. A label set at $p$ earlier in round $k$ may already use $k$ trips. Getting off may compare with any label that is at least as good, from whichever round or route it comes: an arrival at $p$ that is not earlier than a known one with at most $k$ trips is never needed.
+    </details>
+
+19. Why may the scan of a route in round $k$ start at its first marked stop? Why would it be wrong to start at the stop where the route was entered in round $k - 1$?
+
+    <details>
+    <summary>Answer</summary>
+    The labels of the stops before the first marked stop did not change in round $k - 1$, so from there the scan could only catch trips that round $k - 1$ caught already, and their arrivals are in the labels. A marked stop can come before the stop where the route was entered in round $k - 1$, because another route improved it. In Example 3.14, a scan that started at D would miss T3 at B and the new label 8:20 at C.
+    </details>
+
+20. What does round 4 do in Example 3.15, and why does RAPTOR stop afterwards?
+
+    <details>
+    <summary>Answer</summary>
+    Round 3 marked Bochum Hbf (8:27) and Essen Hbf (8:39). Essen Hbf is the last stop of its routes, so round 4 scans the routes through Bochum Hbf from there. At 8:27 + 4 minutes, the scan gets on the S1 at 8:40 westwards, which arrives in Essen Hbf at 9:01, later than 8:39; the RE and the S1 eastwards have no trip from Bochum Hbf after 8:31. No stop improves, so no stop is marked, and RAPTOR stops.
+    </details>
+
+21. Trip-Based routing deletes U-turns: transfers to a trip whose next stop is the stop that the current trip came from. Why are they not needed if changing at that stop is possible?
+
+    <details>
+    <summary>Answer</summary>
+    Let the current trip go from $q$ to $p$, and let the new trip go from $p$ back to $q$. Instead of riding to $p$ and back, one can get off at $q$, where the current trip was earlier, and get on the new trip there: if the change time at $q$ allows it, the new trip is caught at $q$ and reaches all its later stops at the same times, with the same number of trips. If the change at $q$ is not possible in time, the U-turn may be the only way, and it is kept.
+    </details>
+
+22. Why can walking or cycling between any two stops not simply be modelled as footpaths between all pairs of stops?
+
+    <details>
+    <summary>Answer</summary>
+    RAPTOR and CSA relax the footpaths of a stop only once after it improves, so the footpaths must be transitively closed. With unlimited walking or cycling, the closure contains all pairs of stops, quadratically many, and almost all of them are never part of an optimal journey. ULTRA keeps only the transfers that some optimal journey needs.
+    </details>
+
+23. Why is it useful to keep a simple algorithm such as CSA, even when faster algorithms exist?
+
+    <details>
+    <summary>Answer</summary>
+    As a reference. A simple algorithm is easy to check and to prove correct, and comparing the answers of a fast, complicated algorithm with it on many random queries reveals errors, such as those reported for two variants of Trip-Based routing in 2023. It also needs no preprocessing, so it works on a timetable that has just changed.
+    </details>
+
 # References
 
 ::: refs
+- Bast, H., Carlsson, E., Eigenwillig, A., Geisberger, R., Harrelson, C., Raychev, V., Viger, F. (2010). Fast routing in very large public transportation networks using transfer patterns. *European Symposium on Algorithms (ESA 2010)*, LNCS 6346, 290–301.
 - Bast, H., Delling, D., Goldberg, A., Müller-Hannemann, M., Pajor, T., Sanders, P., Wagner, D., Werneck, R. F. (2016). Route planning in transportation networks. In *Algorithm Engineering*, LNCS 9220, 19–80. <https://doi.org/10.1007/978-3-319-49487-6_2>
 - Bast, H., Funke, S., Matijevic, D., Sanders, P., Schultes, D. (2007). In transit to constant time shortest-path queries in road networks. *9th Workshop on Algorithm Engineering and Experiments (ALENEX)*, 46–59.
+- Baum, M., Buchhold, V., Sauer, J., Wagner, D., Zündorf, T. (2019). UnLimited TRAnsfers for multi-modal route planning: an efficient solution. *European Symposium on Algorithms (ESA 2019)*, LIPIcs 144, 14.
+- Bez, D., Sauer, J. (2024). Fast and delay-robust multimodal journey planning. *Workshop on Algorithm Engineering and Experiments (ALENEX 2024)*, 105–117.
 - Cohen, A., Dalyot, S. (2021). Route planning for blind pedestrians using OpenStreetMap. *Environment and Planning B* 48(6), 1511–1526.
+- Delling, D., Dibbelt, J., Pajor, T. (2019). Fast and exact public transit routing with restricted Pareto sets. *Workshop on Algorithm Engineering and Experiments (ALENEX 2019)*.
 - Delling, D., Pajor, T., Werneck, R. F. (2015). Round-based public transit routing. *Transportation Science* 49(3), 591–604.
 - Delling, D., Wagner, D. (2009). Pareto paths with SHARC. *8th International Symposium on Experimental Algorithms (SEA)*, LNCS 5526, 125–136.
 - Destatis (2026). 7,8 Millionen schwerbehinderte Menschen leben in Deutschland. Press release 246, 13 July 2026.
 - Dibbelt, J., Pajor, T., Strasser, B., Wagner, D. (2018). Connection scan algorithm. *ACM Journal of Experimental Algorithmics* 23, 1.7. <https://doi.org/10.1145/3274661>
-- Dibbelt, J., Strasser, B., Wagner, D. (2014). Customizable contraction hierarchies. *13th International Symposium on Experimental Algorithms (SEA)*, LNCS 8504; journal version: *ACM Journal of Experimental Algorithmics* 21 (2016).
+- Dibbelt, J., Strasser, B., Wagner, D. (2014a). Customizable contraction hierarchies. *13th International Symposium on Experimental Algorithms (SEA)*, LNCS 8504; journal version: *ACM Journal of Experimental Algorithmics* 21 (2016).
+- Dibbelt, J., Strasser, B., Wagner, D. (2014b). Delay-robust journeys in timetable networks with minimum expected arrival time. *Workshop on Algorithmic Approaches for Transportation Modelling, Optimization, and Systems (ATMOS 2014)*.
 - Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik* 1, 269–271.
 - Dill, J., McNeil, N. (2013). Four types of cyclists? Examination of typology for better understanding of bicycling behavior and potential. *Transportation Research Record* 2387, 129–138.
 - Duan, R., Mao, J., Mao, X., Shu, X., Yin, L. (2025). Breaking the sorting barrier for directed single-source shortest paths. *57th ACM Symposium on Theory of Computing (STOC)*. <https://arxiv.org/abs/2504.17033>
@@ -583,6 +734,8 @@ The order of departure is a topological order of the time-expanded graph: every 
 - Garey, M. R., Johnson, D. S. (1979). *Computers and Intractability: A Guide to the Theory of NP-Completeness*. W. H. Freeman.
 - Geisberger, R., Sanders, P., Schultes, D., Delling, D. (2008). Contraction hierarchies: faster and simpler hierarchical routing in road networks. *7th Workshop on Experimental Algorithms (WEA)*, LNCS 5038, 319–333.
 - Goldberg, A. V., Harrelson, C. (2005). Computing the shortest path: A\* search meets graph theory. *16th ACM-SIAM Symposium on Discrete Algorithms (SODA)*, 156–165.
+- Großmann, E., Sauer, J., Schulz, C., Steil, P. (2023). Arc-flags meet Trip-Based public transit routing. *Symposium on Experimental Algorithms (SEA 2023)*, LIPIcs 265, 16.
+- Großmann, E., Sauer, J., Schulz, C., Steil, P., Witt, S. (2026). FLASH-TB: integrating arc-flags and Trip-Based public transit routing. *Transportation Science* 60(2), 242–263.
 - Haeupler, B., Hladík, R., Rozhoň, V., Tarjan, R. E., Tětek, J. (2024). Universal optimality of Dijkstra via beyond-worst-case heaps. *65th IEEE Symposium on Foundations of Computer Science (FOCS)*. <https://arxiv.org/abs/2311.11793>
 - Hart, P. E., Nilsson, N. J., Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. *IEEE Transactions on Systems Science and Cybernetics* 4(2), 100–107.
 - Hernández, C., Yeoh, W., Baier, J. A., Zhang, H., Suazo, L., Koenig, S., Salzman, O. (2023). Simple and efficient bi-objective search algorithms via fast dominance checks. *Artificial Intelligence* 314, 103807.
@@ -590,13 +743,20 @@ The order of departure is a topological order of the time-expanded graph: every 
 - Mandow, L., Pérez de la Cruz, J. L. (2010). Multiobjective A\* search with consistent heuristics. *Journal of the ACM* 57(5), 27.
 - Martins, E. Q. V. (1984). On a multicriteria shortest path problem. *European Journal of Operational Research* 16(2), 236–245.
 - Minett, C. F., Salomons, A. M., Daamen, W., van Arem, B., Kuijpers, S. (2011). Eco-routing: comparing the fuel consumption of different routes between an origin and destination using field test speed profiles and synthetic speed profiles. *IEEE Forum on Integrated and Sustainable Transportation Systems*, 32–39.
+- MOTIS project (2026). MOTIS, an open-source journey planner, and its routing core nigiri. <https://github.com/motis-project>
 - OpenStreetMap contributors (2026). Street network of Dortmund, downloaded on 9 November 2026 via the Overpass API. Open Database License. <https://www.openstreetmap.org/copyright>
+- OpenTripPlanner (2026). OpenTripPlanner 2 documentation. <https://docs.opentripplanner.org>
+- Pereira, R. H. M., Saraiva, M., Herszenhut, D., Braga, C. K. V., Conway, M. W. (2021). r5r: rapid realistic routing on multimodal transport networks with R5 in R. *Findings*.
+- Potthoff, M., Sauer, J. (2022). Fast multimodal journey planning for three criteria. *Workshop on Algorithm Engineering and Experiments (ALENEX 2022)*, 145–157.
+- Sauer, J., Steil, P., Witt, S. (2026). T-REX: fast and dynamic journey planning for continental-scale public transit networks. *European Symposium on Algorithms (ESA 2026)*, LIPIcs 388, 9.
+- Sauer, J., Wagner, D., Zündorf, T. (2020). Faster multi-modal route planning with bike sharing using ULTRA. *Symposium on Experimental Algorithms (SEA 2020)*, LIPIcs 160, 16.
 - Storandt, S. (2012). Route planning for bicycles – exact constrained shortest paths made practical via contraction hierarchy. *22nd International Conference on Automated Planning and Scheduling (ICAPS)*, 234–242.
 - Umweltbundesamt (2026a). Treibhausgasdaten 2025. Press release 08/2026, 14 March 2026.
 - Umweltbundesamt (2026b). Radverkehr. Web page, citing *Mobilität in Deutschland 2023*.
 - United Nations (2015). *Transforming our world: the 2030 Agenda for Sustainable Development*. Resolution A/RES/70/1.
+- Witt, S. (2015). Trip-Based public transit routing. *European Symposium on Algorithms (ESA 2015)*, LNCS 9294, 1025–1036.
 :::
 
 # License
 
-These notes are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Suggested attribution: "Kevin Buchin, Algorithms and Sustainability, Lecture Notes, TU Dortmund University, CC BY 4.0". The maps and the Dortmund graph are based on data © OpenStreetMap contributors, available under the Open Database License (ODbL); the graph of the demo is a derived database and also available under the ODbL. The map images, the demo code, and all other figures are own work under CC BY 4.0. The small example graphs are constructed, not measured, and the bicycle profile is a model for teaching. The colors of the Sustainable Development Goals are used for orientation only; these notes are not endorsed by the United Nations. Not covered by the license: the TU Dortmund logo and the Decker software and its themes.
+These notes are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Suggested attribution: "Kevin Buchin, Algorithms and Sustainability, Lecture Notes, TU Dortmund University, CC BY 4.0". The maps and the Dortmund graph are based on data © OpenStreetMap contributors, available under the Open Database License (ODbL); the graph of the demo is a derived database and also available under the ODbL. The map images, the demo code, and all other figures are own work under CC BY 4.0. The small example graphs are constructed, not measured, and the bicycle profile is a model for teaching. The transit examples use real stop names, a simplified network, and invented times. The colors of the Sustainable Development Goals are used for orientation only; these notes are not endorsed by the United Nations. Not covered by the license: the TU Dortmund logo and the Decker software and its themes.

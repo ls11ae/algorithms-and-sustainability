@@ -27,7 +27,7 @@ body.index table td:first-child, body.index table td:nth-child(n+3) { white-spac
 | 10&nbsp;Nov | Route planning: shortest paths for cycling | [web](lectures/05-route-planning-deck.html)&nbsp;·&nbsp;[PDF](lectures/05-route-planning-deck.pdf) | [chapter&nbsp;3](notes/03-route-planning-page.html)&nbsp;·&nbsp;[PDF](notes/03-route-planning-notes.pdf) |
 | 24&nbsp;Nov | Several criteria, and timetables | [web](lectures/06-multicriteria-transit-deck.html)&nbsp;·&nbsp;[PDF](lectures/06-multicriteria-transit-deck.pdf) | [chapter&nbsp;3](notes/03-route-planning-page.html)&nbsp;·&nbsp;[PDF](notes/03-route-planning-notes.pdf) |
 | 8&nbsp;Dec | Public transit | [web](lectures/07-transit-advanced-deck.html)&nbsp;·&nbsp;[PDF](lectures/07-transit-advanced-deck.pdf) | [chapter&nbsp;3](notes/03-route-planning-page.html)&nbsp;·&nbsp;[PDF](notes/03-route-planning-notes.pdf) |
-| 15&nbsp;Dec | Energy-efficient algorithms: how fast, when to sleep, when to compute | [web](lectures/08-energy-efficient-algorithms-deck.html)&nbsp;·&nbsp;[PDF](lectures/08-energy-efficient-algorithms-deck.pdf) | – |
+| 15&nbsp;Dec | Energy-efficient algorithms: how fast, when to sleep, when to compute | [web](lectures/08-energy-efficient-algorithms-deck.html)&nbsp;·&nbsp;[PDF](lectures/08-energy-efficient-algorithms-deck.pdf) | [chapter&nbsp;4](notes/04-energy-efficient-algorithms-page.html)&nbsp;·&nbsp;[PDF](notes/04-energy-efficient-algorithms-notes.pdf) |
 
 In the web version of the slides, press `?` for keyboard shortcuts and `f` for full screen.
 Lectures 5–8 have live demos: [route planning on the Dortmund bicycle network](static/routing-demo/index.html)
